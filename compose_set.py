@@ -34,8 +34,9 @@ def writer(out):
         for e in C["speech"]:
             if "seed" in e: q=variation.kind(e["asset"]); marks[e["id"]]=f"{q}_{sum(v.startswith(q) for v in marks.values())+1}"; S(one(e["id"]),marks[e["id"]])
         bal={e["id"]:j+1 for j,e in enumerate(x for x in C["speech"] if x["id"] in T)}      # 吹き出しと台詞も、1つずつの透過レイヤーを保存する
-        for i,j in bal.items(): S(one(i),f"balloon_{j}"); S(T[i],f"text_{j}")
-        names=["background"]+[f"character_{e['person']}" for e in C["characters"]]+[f"foreground_{j+1}" for j in range(len(C["foreground"]))]+[marks.get(e["id"]) or f"balloon_{bal[e['id']]}" for e in C["speech"]]+[f"text_{j}" for j in bal.values()]
+        pl={e["id"] for e in C["speech"] if "plain" in e}      # 枠のない活字は、文字のレイヤーだけ
+        for i,j in bal.items(): i in pl or S(one(i),f"balloon_{j}"); S(T[i],f"text_{j}")
+        names=["background"]+[f"character_{e['person']}" for e in C["characters"]]+[f"foreground_{j+1}" for j in range(len(C["foreground"]))]+[marks.get(e["id"]) or f"balloon_{bal[e['id']]}" for e in C["speech"] if e["id"] not in pl]+[f"text_{j}" for j in bal.values()]
         # ラベル: 手前から順に、見えている領域を確定する
         A=[]; front=np.zeros((H,W),bool); V={}; full={}; order=[(k,e["id"]) for k,_ in LAYERS for e in C[k]]
         for k,i in order[::-1]: x=E[i][1]>.5; s=x&(mask|(vis[k]>0)); full[i]=x; V[i]=s&~front; front|=s
@@ -64,6 +65,8 @@ def writer(out):
                 if variation.kind(e["asset"])=="handwriting": add("handwriting",i,V[i],full[i],text=variation.text(e["asset"]),**at)
                 elif add("symbol",i,V[i],full[i],meaning=variation.symbol_info(e["asset"])[0],belongs_to=e["belongs_to"],**at): rel+=[{"type":"symbol_of","from":i,"to":p} for p in e["belongs_to"]]
                 continue
+            if i in pl:
+                n=X["info"][i]; add("text","t"+i,(T[i][...,3]>127)&mask,layer=f"text_{bal[i]}.png",text=e["plain"].replace("\n",""),vertical=n["vertical"],balloon=None,plain=True); continue
             n=X["info"][i]; tl=n.get("tail") if isinstance(n.get("tail"),dict) else {}; sp=e.get("speaker_name") if tl else None; add("balloon",i,V[i],full[i],layer=f"balloon_{bal[i]}.png",shape=n["shape"],tail=tl.get("style","point") if tl else "none",tail_tip=tl.get("tip"),speaker=sp,dark=bool(n.get("dark")))
             t=(T[i][...,3]>127)&V[i]; add("text","t"+i,t,layer=f"text_{bal[i]}.png",text=(e.get("text") or e.get("hbox")).replace("\n",""),vertical=bool(n.get("vertical")),balloon=i)
             if sp: rel.append({"type":"speaks","from":sp,"to":i})

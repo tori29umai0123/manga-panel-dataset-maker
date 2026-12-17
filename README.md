@@ -80,6 +80,15 @@ $PY export_labels.py output/panels/train
 ```
 検証用は `--split val` を付け、保存先を `output/panels/val` にして同じように作ります。学習用とは別の素材が使われます。
 
+### 枠のない活字を足す
+合成済みのコマの一部に、枠も吹き出しもない活字(ナレーション、モノローグ)を足します。吹き出し・手書き文字・漫符・顔と重ならない場所に置き、絵柄のある場所ではフチを付けます。文は `scenes/plain_lines.txt` にあります。
+```bash
+$PY add_plain.py output/panels/train --rate 0.1                      # 1割のコマの配置に活字を足す
+$PY compose_set.py "output/panels/train/defs/*.json" --out output/panels/train   # 足したコマだけ合成し直す
+$PY export_labels.py output/panels/train
+```
+ラベルの種類は `text` で、紐づく吹き出し(`balloon`)は空、`plain` が `true` です。
+
 ### 続きから合成する
 配置(`defs/`)が `output/panels/train` と `output/panels/val` にあれば、合成からラベル、キャンバス配置済みデータ(`canvas/`)の書き出しまでを1つのコマンドで進められます。完成済みのコマは飛ばすので、止めても続きから進みます。
 ```bash

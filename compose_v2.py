@@ -33,6 +33,13 @@ def rebuild(page,bg,L,txt,vis,tv,panel,frame):
     c=over(c,txt[...,:3].astype(np.float32),txt[...,3]/255*np.maximum(panel,tv)); f=frame.copy()
     for k,_ in LAYERS: f*=1-L[k][...,3]/255*vis[k]
     return q8(over(c,np.zeros_like(c),f))
+def plain_text(e,style,W,H):
+    """活字をフチ付きで直接置く。ink: black=黒い文字に白フチ、white=白い文字に黒フチ"""
+    from scipy.ndimage import distance_transform_edt as edt
+    m=text_mask(e["plain"].split("\n"),style,e.get("z",60),bool(e.get("horizontal"))); m=m.crop(m.getbbox()); m=m.resize((round(m.width/SS),round(m.height/SS)),Image.BOX); a=np.zeros((H,W),np.float32); g=np.asarray(m,np.float32)/255
+    x,y=round(e["center"][0]-m.width/2),round(e["center"][1]-m.height/2); assert x>=0 and y>=0 and x+m.width<=W and y+m.height<=H,"文字がキャンバスの外に出ている: "+e["id"]; a[y:y+m.height,x:x+m.width]=g
+    w=max(3,e.get("z",60)*.09); ring=np.clip(w+.5-edt(a<.5),0,1) if e.get("edge",True) else a; al=np.maximum(a,ring); ink,edge=(0,255) if e.get("ink","black")=="black" else (255,0)
+    c=np.where(al>0,(a*ink+(al-a)*edge)/np.maximum(al,1e-6),0); o=np.zeros((H,W,4),np.uint8); o[...,:3]=q8(c)[...,None]; o[...,3]=q8(al*255); o[o[...,3]==0]=0; return o
 def fitted(e,style,seed):
     """形の乱数によって文字が枠に触れるときは、別の乱数で描き直す"""
     for n in range(40):
@@ -68,6 +75,8 @@ def one(cf,a,cnt):
             for j,e in enumerate(C[k]):
                 if "seed" in e:      # 手書き文字と漫符: 毎回ちがう加工をした素材
                     im,info0[e["id"]]=variation.make(e["asset"],e["seed"],e["size"],e["color"]); v=np.asarray(im,np.float32); E[e["id"]]=place(v[...,:3],v[...,3]/255,*e["bbox_xy"],W,H)
+                elif "plain" in e:      # 枠も吹き出しもない活字。文字のレイヤーだけに入る
+                    ta=plain_text(e,style,W,H); assert not (ta[...,3]>0)[mask==0].any(),"文字がコマの外に出ている: "+e["id"]; E[e["id"]]=(np.zeros((H,W,3),np.float32),np.zeros((H,W),np.float32)); T[e["id"]]=ta; info0[e["id"]]={"plain":True,"vertical":not e.get("horizontal"),"ink":e.get("ink","black"),"edge":e.get("edge",True)}
                 elif "asset" in e:
                     m=man(e["asset"]); assert m["qc"]["pass"],e["asset"]; bb=m["qc"]["bbox"]; im=load(e["asset"]); fw,fh=im.size; r,al=scaled(im.crop(bb),e["scale"]); x,y=e["bbox_xy"]
                     if bb[3]>=fh-4 and y+al.shape[0]<H: raise ValueError(e["asset"]+": 切断面が見える")

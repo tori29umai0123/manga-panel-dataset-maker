@@ -33,6 +33,12 @@ def rebuild(page,bg,L,txt,vis,tv,panel,frame):
     c=over(c,txt[...,:3].astype(np.float32),txt[...,3]/255*np.maximum(panel,tv)); f=frame.copy()
     for k,_ in LAYERS: f*=1-L[k][...,3]/255*vis[k]
     return q8(over(c,np.zeros_like(c),f))
+def fitted(e,style,seed):
+    """形の乱数によって文字が枠に触れるときは、別の乱数で描き直す"""
+    for n in range(40):
+        try: return lettered(e|({"z":round(e.get("z",84)*.9)} if n>=30 else {}),style,seed+n*101)
+        except ValueError as x: er=x
+    raise er
 def main():
     p=argparse.ArgumentParser(); p.add_argument("comps",nargs="+"); p.add_argument("--dataset",default=ROOT+"/dataset"); p.add_argument("--check",metavar="DIR",help="全レイヤー版のINPUTだけを縮小保存する(配置の確認用)"); a=p.parse_args(); cnt={c:len(os.listdir(f"{a.dataset}/{c}")) if os.path.isdir(f"{a.dataset}/{c}") else 0 for c in CAT}
     import traceback
@@ -72,7 +78,7 @@ def one(cf,a,cnt):
                     E[e["id"]]=(r,al); info0[e["id"]]={}
                     if "mouth" in e: speakers[e["id"]]=((x+(e["mouth"][0]*fw-bb[0])*e["scale"],y+(e["mouth"][1]*fh-bb[1])*e["scale"]),e["head"]*e["scale"])
                 else:
-                    b,t,i=lettered(e,style,j+sum(map(ord,sid))); x,y=round(e["center"][0]-b.width/2),round(e["center"][1]-b.height/2); cv=Image.new("RGBA",(W,H)); cv.paste(b,(x,y)); tc=Image.new("RGBA",(W,H)); tc.paste(t,(x,y))
+                    b,t,i=fitted(e,style,j+sum(map(ord,sid))); x,y=round(e["center"][0]-b.width/2),round(e["center"][1]-b.height/2); cv=Image.new("RGBA",(W,H)); cv.paste(b,(x,y)); tc=Image.new("RGBA",(W,H)); tc.paste(t,(x,y))
                     if "speaker" in e or "tail_to" in e:
                         mo,gap=speakers[e["speaker"]] if "speaker" in e else (e["tail_to"],e.get("tail_gap",0)); cv,ti=attach_bubbles(cv,mo,ST[style][0],i["dark"],gap+12) if e.get("tail_style")=="bubbles" else attach_tail(cv,mo,outline=ST[style][0],dark=i["dark"],bend=.12*(-1)**j,gap=gap+12,reach=.7); i["tail"]=ti|{"speaker":e.get("speaker_name",e.get("speaker","offscreen"))}
                     ta=np.asarray(tc); assert not (ta[...,3]>0)[mask==0].any(),"文字がコマの外に出ている: "+e["id"]; v=np.asarray(cv,np.float32); E[e["id"]]=(v[...,:3],v[...,3]/255); T[e["id"]]=ta; i.pop("tail_tip",None); info0[e["id"]]=i

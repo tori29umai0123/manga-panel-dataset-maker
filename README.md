@@ -1,6 +1,8 @@
 # manga-panel-dataset-maker
 
-データセット **manga-panel-dataset** を作るプログラムです。漫画のコマを合成し、**レイヤー分解**と**領域・bbox検出**の両方に使える学習データを作ります。
+データセット [manga-panel-dataset](https://huggingface.co/datasets/tori29umai/manga-panel-dataset) を作るプログラムです。完成したデータをすぐ学習に使いたい場合は、リンク先のデータだけで足ります。
+
+漫画のコマを合成し、**レイヤー分解**と**領域・bbox検出**の両方に使える学習データを作ります。
 素材(人物・背景・前景・手書き文字・漫符)は文章の指定だけで画像生成モデルに描かせ、Pythonで組み合わせます。1コマごとに、完成画像、透過レイヤー、ラベル、重なりと話者の関係が出力されます。
 
 ![合成したコマ](docs/sample.jpg)
@@ -9,7 +11,7 @@
 
 ## 必要なもの
 - Python 3.11以上。合成とラベルの書き出しはCPUだけで動きます
-- 素材を新しく作る場合: [ComfyUI](https://github.com/comfyanonymous/ComfyUI) の新しい版とNVIDIAのGPU。標準のノードだけを使います
+- 素材を作るには [ComfyUI](https://github.com/comfyanonymous/ComfyUI) の新しい版とNVIDIAのGPUが必要です。標準のノードだけを使います
 
 動作を確認した環境は Windows 11、Python 3.13、ComfyUI 0.48.0、RTX 5090 です。下のコマンドはLinux(DGX Sparkを含む)向けに書いています。Windowsでは Git Bash を使い、`.venv/bin/python` を `.venv/Scripts/python` に読み替えます。
 
@@ -18,16 +20,11 @@
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 export PYTHONUTF8=1 PY=.venv/bin/python
 cp config.example.json config.json            # ComfyUIのアドレスを書く
-.venv/bin/pip install huggingface_hub
-.venv/bin/hf download tori29umai/manga-panel-dataset --repo-type dataset --local-dir hf
-for f in assets defs samples; do tar -xf hf/manga-panel-$f.tar; done      # output/ ができる
-$PY check_setup.py
+$PY check_setup.py                           # 最初は「素材」がNG。手順2で作るとOKになる
 ```
-部品・配置情報・完成したコマは、Hugging Faceの [manga-panel-dataset](https://huggingface.co/datasets/tori29umai/manga-panel-dataset) にあります。
+コマンドはすべて、このフォルダで実行します。
 
-コマンドはすべて、このフォルダで実行します。素材を展開していれば、ComfyUIの準備前でも手順3に進めます。
-
-### モデル(素材を新しく作る場合)
+### モデル
 | 用途 | 配布元 | ファイル | `ComfyUI/models/` の中の置き場所 |
 |---|---|---|---|
 | 人物・背景・前景 | [Comfy-Org/Ming-Image](https://huggingface.co/Comfy-Org/Ming-Image) | `ming_image_0.2_design_int8_convrot.safetensors` | `diffusion_models/` |
@@ -45,19 +42,26 @@ $PY check_setup.py
 $PY check_setup.py --generate                 # 4種類を1枚ずつ生成 -> output/tests/setup/
 ```
 
-### 配布している2,200コマの続きを合成する
+## 2. 素材を作る
 ```bash
-bash resume.sh 8      # 8は同時に動かす数
-```
-完成済みのコマは飛ばします。止めても、同じコマンドで続きから進みます。ラベルと、素材1つ=1枚のキャンバス配置済みデータ(`canvas/`)まで書き出します。
-
-## 2. 素材を増やす(任意)
-```bash
-$PY gen_people.py && $PY gen_people.py --sheet && $PY find_mouths.py
+# 吹き出しの形(CPUだけ)
+$PY draw_balloon_shapes.py && $PY draw_balloon_shapes_rough.py && $PY make_balloons.py
+# シーン(背景・人物・前景・擬音の組)と群衆
+$PY gen_catalog.py && $PY gen_crowds.py
+# 1人ずつの人物、背景と前景、手書き文字と漫符
+$PY gen_people.py && $PY gen_people.py --sheet
 $PY gen_places.py && $PY gen_places.py --sheet
 $PY gen_marks.py --hand 400 --sym 200 --seeds 3 && $PY gen_marks.py --sheet
 ```
-途中で止めても、同じコマンドで続きから進みます。一覧は `output/previews/` にできます。使う素材の選び方は `skills/manga-panel-labels/SKILL.md` にあります。
+途中で止めても、同じコマンドで続きから進みます。少しだけ試すときは、`gen_people.py` と `gen_places.py` に `--first 48` を付けます。
+
+できた素材は `output/previews/` の一覧を見て、使うものを選びます。選び方は `skills/manga-panel-labels/SKILL.md` にあります。手書き文字と漫符は、`.json` の `pass` を `true` にしたものが使われます。
+
+最後に、人物の口と頭の位置を測ります。`scenes/mouths_auto.json` には前に測った値が入っているので、空にしてから測ります。
+```bash
+echo '{}' > scenes/mouths_auto.json && $PY find_mouths.py
+$PY remix.py --stock --n 2000                # 素材の在庫と、平均使用回数
+```
 
 ## 3. コマを作る
 まず24枚で確かめます。
@@ -67,14 +71,20 @@ $PY remix.py --n 24 --seed 91 --out $O
 $PY compose_set.py "$O/defs/*.json" --out $O
 $PY export_labels.py $O && $PY export_labels.py $O --view 24     # output/previews/labels_N.png
 ```
-新しい2,000枚を作る(約22GB。配布分と分けるため `--seed` と保存先を変える):
+2,000枚を作る(約22GB):
 ```bash
-
-for i in 0 1 2 3 4 5; do $PY remix.py --n 2000 --seed 2 --out output/panels/train2 --part $i/6 > output/logs/remix_$i.log 2>&1 & done; wait
-for i in 0 1 2 3; do $PY compose_set.py "output/panels/train2/defs/*.json" --out output/panels/train2 --part $i/4 > output/logs/set_$i.log 2>&1 & done; wait
-$PY export_labels.py output/panels/train2
+mkdir -p output/logs
+for i in 0 1 2 3 4 5; do $PY remix.py --n 2000 --split train --part $i/6 > output/logs/remix_$i.log 2>&1 & done; wait
+for i in 0 1 2 3; do $PY compose_set.py "output/panels/train/defs/*.json" --out output/panels/train --part $i/4 > output/logs/set_$i.log 2>&1 & done; wait
+$PY export_labels.py output/panels/train
 ```
-検証用は `--split val` を付け、保存先を変えて同じように作ります。学習用とは別の素材が使われます。
+検証用は `--split val` を付け、保存先を `output/panels/val` にして同じように作ります。学習用とは別の素材が使われます。
+
+### 続きから合成する
+配置(`defs/`)が `output/panels/train` と `output/panels/val` にあれば、合成からラベル、キャンバス配置済みデータ(`canvas/`)の書き出しまでを1つのコマンドで進められます。完成済みのコマは飛ばすので、止めても続きから進みます。
+```bash
+bash resume.sh 8      # 8は同時に動かす数
+```
 
 ## 出力
 | 場所 | 内容 |

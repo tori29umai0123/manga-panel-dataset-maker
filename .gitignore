@@ -1,0 +1,8 @@
+/output/
+/config.json
+/.venv/
+__pycache__/
+*.pyc
+/hf/
+/canvas/
+/HANDOFF.md

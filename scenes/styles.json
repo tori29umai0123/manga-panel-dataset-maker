@@ -1,0 +1,56 @@
+{
+ "gag_chibi": {
+  "label": "ギャグ・デフォルメ",
+  "detail": "low",
+  "heads": 2.5,
+  "style": "Japanese gag manga artwork, very simple bold uniform outlines, minimal detail, flat unshaded fills",
+  "body": "super-deformed chibi proportions, total height only 2.5 heads, huge round head, tiny simplified hands and feet",
+  "face": "simple dot-like eyes and a minimal face",
+  "bg": "very sparse simplified classroom, only a few essential outlines, flat unshaded surfaces, unoccupied room"
+ },
+ "slice_light": {
+  "label": "日常系・あっさり",
+  "detail": "low",
+  "heads": 4.5,
+  "style": "Japanese slice-of-life manga artwork, thin clean even outlines, light detail, sparse pale screentone",
+  "body": "compact cute stylized proportions, oversized large head about one quarter of the total height, narrow shoulders, short torso, short legs, small hands and feet, total height about 4.5 heads",
+  "face": "large gentle eyes and a small simple nose and mouth",
+  "bg": "lightly drawn background with thin lines, few objects and pale tones"
+ },
+ "shonen": {
+  "label": "少年漫画風",
+  "detail": "medium",
+  "heads": 6,
+  "style": "Japanese shonen manga artwork, bold ink lines with strong thick-to-thin variation, solid black accents, moderate screentone",
+  "body": "energetic athletic proportions, total height about 6 heads",
+  "face": "sharp expressive eyes with bold eyebrows",
+  "bg": "moderately detailed still classroom interior with solid black shadows, unoccupied room"
+ },
+ "shojo": {
+  "label": "少女漫画風",
+  "detail": "medium",
+  "heads": 7.5,
+  "style": "Japanese shojo manga artwork, delicate hairline-thin pen lines, airy soft gradient screentone",
+  "body": "slender elongated proportions, total height about 7.5 heads, long legs",
+  "face": "very large sparkling detailed eyes with long eyelashes, finely drawn hair strands",
+  "bg": "delicate airy classroom interior with fine lines and soft gradient tones, unoccupied room"
+ },
+ "seinen_dense": {
+  "label": "青年漫画・緻密",
+  "detail": "high",
+  "heads": 7.5,
+  "style": "Japanese seinen manga artwork, extremely dense pen work, heavy cross-hatching, intricate textures, rich black areas",
+  "body": "realistic anatomy drawn in manga linework, total height about 7.5 heads",
+  "face": "small realistic eyes, defined nose and lips, subtle facial shading",
+  "bg": "extremely detailed background, dense hatching on every surface, intricate textures and deep shadows, unoccupied room"
+ },
+ "gekiga_brush": {
+  "label": "劇画調・筆線",
+  "detail": "high",
+  "heads": 7,
+  "style": "Retro Japanese gekiga manga artwork, rough brush and G-pen strokes, strong black and white contrast, coarse hatching, gritty texture",
+  "body": "sturdy solid proportions, total height about 7 heads",
+  "face": "narrow intense eyes, strong angular facial planes",
+  "bg": "rough brush-inked background with heavy black shadows and coarse hatching, unoccupied room"
+ }
+}

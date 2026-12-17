@@ -1,0 +1,11 @@
+{
+ "comfyui_url": "http://127.0.0.1:8188",
+ "attention": "",
+ "ming_model": "ming_image_0.2_design_int8_convrot.safetensors",
+ "ming_text_encoder": "ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors",
+ "ming_vae": "ming_image_vae_bf16.safetensors",
+ "moss_model": "moss_image_sft_int8_convrot.safetensors",
+ "moss_text_encoder": "qwen3.5_9b_w4a8_gptq.safetensors",
+ "moss_vae": "flux2-vae_small.safetensors",
+ "sam_model": "sam3.1_multiplex_fp16.safetensors"
+}

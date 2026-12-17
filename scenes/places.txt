@@ -1,0 +1,190 @@
+# i=屋内 o=屋外。1行1か所。番号が10の倍数の行は検証用
+i|school classroom with rows of wooden desks, a blackboard and tall windows
+i|school corridor with sliding doors, lockers and a shiny floor
+i|school gymnasium with a basketball hoop, a stage and folded mats
+i|school art room with easels, plaster busts and paint shelves
+i|school science room with lab benches, beakers and a skeleton model
+i|school music room with a grand piano, music stands and perforated walls
+i|school library with tall bookshelves and long reading tables
+i|school nurse's office with a white bed, a curtain and a medicine cabinet
+i|school entrance hall with shoe lockers and an umbrella stand
+i|university lecture hall with curved rows of seats and a large screen
+o|school rooftop with a wire fence, a water tank and a wide sky
+o|school sports ground with a running track, goal posts and the school building
+o|school gate with cherry trees and a long brick wall
+o|school swimming pool with lane ropes and starting blocks
+i|convenience store interior with snack shelves, drink fridges and a counter
+i|supermarket aisle with stacked cans, vegetables and price boards
+i|family restaurant with booth seats, large windows and a salad bar
+i|small ramen shop with a counter, stools and steaming pots
+i|retro coffee shop with leather sofas, pendant lamps and a siphon
+i|fast food shop with plastic seats, trays and a menu board
+i|fancy patisserie with a glass cake showcase and striped wallpaper
+i|bakery interior with baskets of bread, a brick oven and wooden shelves
+i|traditional sushi bar with a long cypress counter and a glass case
+i|standing bar with bottles on mirrored shelves and dim lamps
+i|karaoke room with a long sofa, a table and a glowing screen
+i|game arcade with rows of cabinets, crane machines and neon lights
+i|bowling alley with shining lanes, pins and ball racks
+i|movie theater with red seats and a huge blank screen
+i|aquarium hall with a giant fish tank, rays and kelp
+i|museum hall with a dinosaur skeleton and marble columns
+i|art gallery with framed landscape pictures and a polished floor
+i|bookstore with crowded shelves, a ladder and stacked magazines
+i|flower shop with buckets of flowers, ribbons and hanging plants
+i|clothing boutique with racks, mirrors and a fitting room
+i|hair salon with mirrors, barber chairs and shampoo bottles
+i|old bicycle repair shop with hanging wheels and tool walls
+i|car garage with a lifted car, tires and an oil-stained floor
+i|modern office with desks, monitors and a whiteboard
+i|meeting room with a long table, leather chairs and a projector screen
+i|company reception lobby with a marble desk and a tall glass wall
+i|tiny one-room apartment with a futon, a low table and laundry
+i|teenager's bedroom with a bed, a study desk, shelves and a guitar
+i|pastel bedroom with a canopy bed, cushions and lace curtains
+i|messy bedroom with comic piles, a game console and an unmade bed
+i|bright living room with a sofa, a television and a potted plant
+i|home kitchen with a sink, a gas stove and hanging pans
+i|home bathroom with a deep tub, tiles and shampoo bottles
+i|home entrance with a shoe cabinet and a frosted glass door
+i|japanese tatami room with a low table, a scroll alcove and paper doors
+i|old farmhouse room with a sunken hearth, a hanging kettle and thick beams
+i|wooden veranda facing a small garden with a stone lantern
+i|dusty attic with boxes, an old trunk and a round window
+i|concrete basement with pipes, shelves and a single bulb
+i|narrow staircase landing of an apartment building with mailboxes
+i|elevator hall with steel doors, a floor indicator and a potted plant
+i|hospital room with a bed, a drip stand and a window
+i|hospital corridor with benches, handrails and swinging doors
+i|operating room with a round surgical lamp, monitors and steel trays
+i|dental clinic with a reclining chair and an overhead lamp
+i|pharmacy counter with drawers, bottles and weighing scales
+i|police station office with steel desks, filing cabinets and a clock
+i|interrogation room with a steel desk, two chairs and a one-way mirror
+i|prison cell with iron bars, a bunk bed and a tiny window
+i|courtroom with a raised judge bench and wooden railings
+i|fire station garage with a fire engine, hoses and hanging coats
+i|television studio with cameras, spotlights and a bright set
+i|recording studio with a mixing console and a glass booth
+i|theater stage with heavy curtains, spotlights and a wooden floor
+i|concert stage with amplifiers, a drum kit and laser lights
+i|dance studio with a wall mirror, a barre and a wooden floor
+i|boxing gym with a ring, punching bags and posters of shapes
+i|martial arts dojo with a wooden floor, a weapon rack and a small altar
+i|weight training gym with barbells, benches and mirrors
+i|public bath with large tubs, faucets and a painted mountain mural
+i|hot spring inn corridor with paper lamps and a carpet
+i|hotel suite with a king bed, curtains and a night city window
+i|wedding chapel with a flower aisle, pews and stained glass
+i|gothic cathedral interior with pillars, candles and a rose window
+i|wooden shrine hall with braided ropes, drums and folded offerings
+i|buddhist temple hall with pillars, incense burners and gold ornaments
+i|commuter train interior with straps, long seats and wide windows
+i|night bus interior with rows of seats and curtains
+i|airplane cabin with seats, round windows and overhead bins
+i|airport terminal with a departure board, benches and a glass wall
+i|subway platform with yellow lines, pillars and a tunnel
+i|ship cabin with a porthole, a hammock and a sea chest
+i|submarine control room with gauges, valves and a periscope
+i|spaceship bridge with consoles, a star window and a captain seat
+i|space station corridor with round hatches and light panels
+i|robot hangar with gantries, cables and warning stripes
+i|futuristic laboratory with glass tubes, screens and cables
+i|server room with blinking racks and floor cables
+i|abandoned factory with rusted machines, chains and broken windows
+i|steel mill with a glowing furnace, cranes and catwalks
+i|warehouse with stacked crates, a forklift and high windows
+i|carpenter workshop with planks, saws and wood shavings
+i|pottery workshop with a wheel, clay shelves and a kiln
+i|blacksmith forge with an anvil, bellows and hanging tools
+i|medieval tavern with barrels, wooden tables and a fireplace
+i|castle throne room with a long carpet, banners and stone pillars
+i|castle corridor with suits of armor, torches and arched windows
+i|royal ballroom with chandeliers, a grand staircase and mirrors
+i|wizard's study with floating candles, potion jars and star charts
+i|alchemist's cellar with flasks, herbs and a bubbling cauldron
+i|magic academy library with spiral stairs and towering books
+i|stone dungeon with chains, arches and torchlight
+i|treasure cave with gold piles, chests and stalactites
+i|ancient ruins chamber with carved pillars and a stone altar
+i|crystal cave with giant glowing crystals and a still pool
+i|castle kitchen with copper pots, hanging herbs and a stone oven
+i|victorian drawing room with armchairs, a fireplace and heavy drapes
+i|haunted mansion hall with cobwebs, a broken chandelier and stairs
+i|detective's office with blinds, a wooden desk and filing cabinets
+i|western saloon with a long bar, swinging doors and a piano
+i|samurai mansion room with gold folding screens and tatami
+i|japanese castle keep interior with steep stairs and thick pillars
+o|residential street with utility poles, block walls and power lines
+o|steep hill road with guardrails and a view of the town
+o|shopping arcade street with shutters, banners and bicycles
+o|downtown crossing with tall buildings, signals and billboards
+o|narrow back alley with air conditioners, pipes and trash bins
+o|neon entertainment district street with signs and lanterns
+o|office district plaza with glass towers, benches and a fountain
+o|small neighborhood park with a slide, swings and a sandbox
+o|large city park with a pond, a bridge and willow trees
+o|riverside bank with a grassy slope, a bridge and a wide sky
+o|railway crossing with bars, warning lights and tracks
+o|rural train station with one platform, a bench and rice fields
+o|bus stop on a country road with a small shelter and sunflowers
+o|parking lot of an apartment complex with parked cars
+o|apartment balcony with laundry poles, planters and a town view
+o|building rooftop with ducts, antennas and a city skyline
+o|under an elevated highway with huge concrete pillars and fences
+o|construction site with scaffolding, cranes and steel beams
+o|harbor with containers, cranes and cargo ships
+o|fishing port with small boats, nets and a lighthouse
+o|sandy beach with waves, parasols and towering clouds
+o|rocky cliff above a rough sea with gulls
+o|amusement park with a ferris wheel, a roller coaster and stalls
+o|summer festival ground with food stalls, lanterns and a shrine gate
+o|stone stairway of a shrine with red gates and cedar trees
+o|temple garden with raked sand, rocks and maple trees
+o|bamboo forest path with tall stalks and scattered light
+o|deep forest with giant roots, moss and shafts of light
+o|snowy mountain peak with jagged rocks and drifting clouds
+o|snow-covered village with thatched roofs and icicles
+o|mountain lake with pine trees, a pier and a reflection
+o|waterfall basin with wet rocks, ferns and spray
+o|campsite with a tent, a campfire and pine trees
+o|flower field with a windmill and low hills
+o|golden wheat field with a lone tree and big clouds
+o|rice terraces on a mountainside with narrow paths
+o|farmyard with a barn, hay bales and a tractor
+o|vineyard on a hillside with a stone farmhouse
+o|desert dunes with a distant oasis and a blazing sun
+o|red rock canyon with a rope bridge and steep walls
+o|savanna with acacia trees and a distant mountain
+o|jungle with vines, huge leaves and a stone ruin
+o|swamp with twisted trees, fog and a broken boardwalk
+o|volcanic wasteland with lava rivers and smoke
+o|frozen tundra with ice pillars and an aurora
+o|graveyard with crooked headstones, bare trees and mist
+o|battlefield plain with broken banners, smoke and craters
+o|ruined city with collapsed buildings and cracked roads
+o|post-war barracks town with tin roofs and muddy lanes
+o|edo period merchant street with tiled roofs and shop curtains
+o|edo period riverside with a wooden arched bridge and willows
+o|samurai castle with white walls, a moat and stone ramparts
+o|bandit fort with log walls, watchtowers and spikes
+o|medieval town square with a fountain, timber houses and market stalls
+o|medieval castle gate with a drawbridge and round towers
+o|elven village with tree houses, rope bridges and lanterns
+o|floating islands with waterfalls, ruins and clouds
+o|sky harbor with airships, wooden docks and towers
+o|western frontier town street with wooden storefronts and a water tower
+o|old european canal street with bridges, boats and brick houses
+o|paris-like boulevard with cafe terraces, street lamps and trees
+o|seaside hill town with white walls, stairs and potted flowers
+o|chinese-style palace courtyard with red pillars and stone lions
+o|arabian bazaar with awnings, carpets and domed roofs
+o|futuristic city with sky bridges, glowing towers and flying lanes
+o|alien planet surface with two moons, craters and strange plants
+o|moon base with domes, antennas and a starry sky
+o|undersea coral reef with sunken columns and light rays
+o|ship deck with masts, ropes and a wooden wheel
+o|baseball stadium with a diamond, stands and floodlights
+o|soccer field with goals, line markings and bleachers
+o|tennis courts with nets, fences and benches
+o|racing circuit with curbs, tire walls and grandstands

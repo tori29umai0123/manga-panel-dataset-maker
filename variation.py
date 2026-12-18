@@ -7,20 +7,21 @@ import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
 A=settings.OUT+"/assets"
-MIRROR={"handwriting":.1,"symbol":.5}      # 左右反転の割合
-UPSIDE={"handwriting":.05,"symbol":.15}     # 上下反転の割合
+MIRROR={"handwriting":0,"symbol":.5}      # 左右反転の割合。文字は読めなくなるので反転しない
+UPSIDE={"handwriting":0,"symbol":.15}     # 上下反転の割合
 REPEAT=.3                                  # 1個だけの漫符を2〜3個に増やす割合
 KEEP={"question","surprise_question","music","sleep"}                                          # 左右の向きに意味がある形
 UPRIGHT={"gloom","gloom_cloud","notice","idea","silence","shiver","flustered","blush","fire","tear","anger_steam"}      # 傾きは小さく
 SINGLE={"sweat","heart","star","sparkle","music","flower","broken_heart"}
 HUE={"sweat":.57,"tear":.57,"heart":.96,"heartbeat":.96,"broken_heart":.8,"blush":.97,"anger":.99,"anger_steam":.02,"sparkle":.13,"star":.13,"idea":.14,"notice":.12,"lightning":.14,"fire":.05,"gloom":.7,"gloom_cloud":.72,"sleep":.58,"music":.45,"flower":.93,"shock":.14,"impact":.1,"surprise":.0,"surprise_question":.0,"question":.58,"silence":.6,"tangle":.75,"dizzy":.75,"dizzy_stars":.14,"puff":.09,"sigh":.55,"flustered":.55,"shiver":.6,"bandage":.09}
+FOLDER={"hw/":"handwriting_own","hs/":"handwriting_slots","sym":"symbols_own"}      # hw:使い回す素材 hs:1か所専用の素材(gen_letters.py)
 @functools.lru_cache(None)
-def info(a): return json.load(open(f"{A}/{'handwriting_own' if a[0]=='h' else 'symbols_own'}/{a.split('/')[1]}.json",encoding="utf-8"))
+def info(a): return json.load(open(f"{A}/{FOLDER[a[:3]]}/{a.split('/')[1]}.json",encoding="utf-8"))
 def symbol_info(a): d=info(a); return d["meaning"],d["place"]      # 意味, 付ける場所
-def spoken(a): return a.startswith("hw/") and info(a)["kind"]!="sfx"      # 声や台詞の手書き文字
+def spoken(a): return a[:3] in("hw/","hs/") and info(a)["kind"]!="sfx"      # 声や台詞の手書き文字
 kind=lambda a:"symbol" if a.startswith("sym/") else "handwriting"
-def path(a): return f"{A}/handwriting_own/{a[3:]}.png" if a.startswith("hw/") else f"{A}/symbols_own/{a[4:]}.png" if a.startswith("sym/") else f"{A}/speech_balloons/{a}.png"
-own=lambda a:a.startswith(("hw/","sym/"))
+def path(a): return f"{A}/{FOLDER[a[:3]]}/{a.split('/')[1]}.png" if own(a) else f"{A}/speech_balloons/{a}.png"
+own=lambda a:a.startswith(("hw/","hs/","sym/"))
 def text(a): return info(a)["drawn"] if own(a) else json.load(open(f"{A}/manifests/{a}.json",encoding="utf-8"))["text"]      # 実際に描かれている文字
 def number(a): return int(re.search(r"(\d+)",a.split("/")[1])[1])
 def stock(split):
@@ -108,8 +109,16 @@ def one(asset,R,size,color):
         ring=float(R.uniform(.004,.016 if sym else .02)*L); a=np.maximum(al,edge(sdf(al>.5)+ring)); rgb=(rgb*al[...,None]+(a-al)[...,None])/np.maximum(a,1e-4)[...,None]; al=a
     o=np.dstack([np.clip(rgb,0,1)*al[...,None],al]).astype(np.float32); ys,xs=np.nonzero(al>.03); o=o[ys.min():ys.max()+1,xs.min():xs.max()+1]; k=size/max(o.shape[:2]); wh=(max(1,round(o.shape[1]*k)),max(1,round(o.shape[0]*k))); o=np.stack([np.asarray(Image.fromarray(o[...,i]).resize(wh,Image.BOX if k<.5 else Image.LANCZOS)) for i in range(4)],-1); a=np.clip(o[...,3],0,1); a[a<.02]=0; o=np.dstack([np.clip(o[...,:3]/np.maximum(a,1e-4)[...,None],0,1),a]); o[a==0]=0
     return Image.fromarray((o*255+.5).astype(np.uint8),"RGBA"),P
+def note(asset,R,size,color):
+    """細いマーカーの書き込み。お手本のマーカーの太さにそろえ、わずかな傾きと白いフチだけを加える"""
+    # 吹き出しの線をまたぐひとこと(aside)は、白いフチを広めにする
+    im=source(asset); rot=float(R.uniform(-4,4)); im=im.rotate(rot,Image.BICUBIC,expand=True); im=im.crop(im.getchannel("A").getbbox()); L=size*3; k=L/max(im.size); im=im.resize((max(3,round(im.width*k)),max(3,round(im.height*k))),Image.LANCZOS); ring=max(12.,min(im.size)*.17) if info(asset)["kind"]=="aside" else max(9.,min(im.size)*.1); b=np.pad(np.asarray(im.getchannel("A"),np.float32)/255,int(ring)+3)
+    d=sdf(b>.5); sw=4*float(d[b>.5].mean()); t=max(9.,min(im.size)*float(R.uniform(.095,.135))); d=d+max(0.,t-sw)/2; a=edge(d+ring); g=edge(d); k=np.zeros(3) if not color or R.random()<.6 else np.array(colorsys.hsv_to_rgb(R.random(),R.uniform(.7,1),R.uniform(.4,.75))); rgb=1-g[...,None]*(1-k); o=np.dstack([rgb*a[...,None],a]).astype(np.float32); wh=(max(1,round(o.shape[1]/3)),max(1,round(o.shape[0]/3))); o=np.stack([np.asarray(Image.fromarray(o[...,i]).resize(wh,Image.BOX)) for i in range(4)],-1); a=np.clip(o[...,3],0,1); a[a<.02]=0; o=np.dstack([np.clip(o[...,:3]/np.maximum(a,1e-4)[...,None],0,1),a]); o[a==0]=0
+    return Image.fromarray((o*255+.5).astype(np.uint8),"RGBA"),dict(rotate=round(rot,1),style="note",mirrored=False,upside_down=False)
 def make(asset,seed,size,color=False):
-    R=np.random.default_rng(seed); size=int(size); im,P=one(asset,R,size,color)
+    R=np.random.default_rng(seed); size=int(size)
+    if asset[:3]=="hs/" and info(asset)["kind"] in("note","aside"): return note(asset,R,size,color)
+    im,P=one(asset,R,size,color)
     if kind(asset)=="symbol" and symbol_info(asset)[0] in SINGLE and info(asset)["desc"].startswith(("one ","an ")) and R.random()<REPEAT:
         n=int(R.integers(2,4)); I=[im]+[one(asset,np.random.default_rng([seed,i]),max(24,int(size*R.uniform(.45,.85))),color)[0] for i in range(1,n)]; R.shuffle(I); B=Image.new("RGBA",(size*4,size*4)); x=0; up=R.choice((-1,1))*R.uniform(.15,.6); y=size*1.6
         for j in I: B.alpha_composite(j,(round(x),round(np.clip(y,0,size*4-j.height)))); x+=j.width*R.uniform(1.02,1.2); y+=up*j.height

@@ -6,6 +6,5 @@
  "ming_vae": "ming_image_vae_bf16.safetensors",
  "moss_model": "moss_image_sft_int8_convrot.safetensors",
  "moss_text_encoder": "qwen3.5_9b_w4a8_gptq.safetensors",
- "moss_vae": "flux2-vae_small.safetensors",
- "sam_model": "sam3.1_multiplex_fp16.safetensors"
+ "moss_vae": "flux2-vae_small.safetensors"
 }

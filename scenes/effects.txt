@@ -1,0 +1,123 @@
+# 漫画の演出背景とトーン柄。1行1案: 種類|r=人物に白フチを付ける -=付けない|描き方。どちらもコマごとに1枚ずつ別の絵を作る
+# draw:名前 は draw_effects.py がプログラムで描く(線・ベタ・網点・幾何学柄)。同じ行を増やすと出やすくなる
+ベタ|r|draw:solid
+ベタ|r|draw:solid
+ベタ|r|draw:solid
+ベタ|-|draw:solid
+ベタ半円|r|draw:semicircle
+ベタ半円|-|draw:semicircle
+ベタ半円|r|draw:semicircle
+グラデ|-|draw:gradient
+グラデ|-|draw:gradient
+グラデ|r|draw:gradient
+網点|-|draw:tone
+網点グラデ|-|draw:tone_gradient
+網点グラデ|-|draw:tone_gradient
+砂目|-|draw:sand
+集中線|-|draw:focus
+集中線|-|draw:focus
+集中線|-|draw:focus
+集中線(かすれ)|-|draw:focus_rough
+集中線(白)|r|draw:focus_white
+陽気集中線(棒)|-|draw:cheer_bars
+陽気集中線(粒丸)|-|draw:cheer_dots
+陽気集中線(発光)|-|draw:cheer_glow
+イライラ集中線|-|draw:irritate
+荒れ集中線(渦)|-|draw:rough_vortex
+荒れ集中線(クロス)|-|draw:rough_cross
+おどろ線|-|draw:odoro
+おどろ線|-|draw:odoro
+白フラッシュ(長い)|-|draw:flash_long
+白フラッシュ(短い)|-|draw:flash_short
+白フラッシュ(ギザ)|-|draw:flash_jagged
+白フラッシュ(かすれ)|-|draw:flash_dry
+ベタフラッシュ|-|draw:beta_flash
+ベタフラッシュ|-|draw:beta_flash
+イナズマフラッシュ|r|draw:thunder_flash
+イナズマフラッシュ|r|draw:thunder_flash
+流線|-|draw:speed
+流線|-|draw:speed
+流線(白)|r|draw:speed_white
+がっかり線(ザラザラ)|-|draw:gloom_rough
+がっかり線(うねうね)|-|draw:gloom_wavy
+がっかり線(ぐるぐる)|-|draw:gloom_loops
+がっかり線(滴り)|-|draw:gloom_drip
+かけあみ|-|draw:kakeami
+かけあみ|-|draw:kakeami
+なわあみ|-|draw:nawaami
+なわあみ|-|draw:nawaami
+ひび割れ|-|draw:crack
+渦|r|draw:spiral
+後光|-|draw:rays
+後光|r|draw:rays
+しゃぼん玉|-|draw:bubbles
+水玉柄|-|draw:polka
+チェック柄|-|draw:check
+ひし形柄|-|draw:argyle
+しま模様|r|draw:stripe
+青海波|-|draw:seigaiha
+ハート柄|-|draw:hearts
+星柄|r|draw:stars
+# tile:並べ方,下地|モチーフ;モチーフ は、小さなモチーフをMOSSに描かせて motifs.py が並べる(繰り返しの柄)。並べ方 grid scatter drift edge、下地 light dark white any
+# 英語の説明は Ming に描かせる(絵のある柄)。{c} は人物の顔の位置に置き換わる。10行に1行を検証用にする
+爆発|r|the entire picture filled edge to edge with jagged layered comic explosion shapes on a solid gray tone, every part of the picture painted, bursting outward {c}
+爆発|-|billowing cartoon smoke clouds bursting outward in all directions from an empty white area {c}
+爆発|-|shattered flying debris fragments and impact lines bursting outward {c}
+はけ塗り|-|broad dry brush strokes of black ink sweeping horizontally, rough streaks showing white
+はけ塗り|r|thick black ink wash with ragged brushed edges framing the picture
+墨しぶき|-|black ink splashes and droplets spattered over white paper
+墨しぶき|r|heavy black ink pouring down with splatter along its edge
+不穏|-|eerie flickering flame-like dark aura rising from the bottom edge
+不穏|r|dark smoky aura curling upward on black with faint gray wisps
+不穏|-|dozens of thin trembling wavy horizontal lines, uneasy mood
+炎|-|stylized roaring flames rising from the bottom and both sides
+炎|r|black background with bold white-outlined flames surging upward
+波|-|stylized dramatic ocean wave crests crashing along the bottom, pattern-like
+風|-|tile:drift,white|one stylized wind swirl curl;one small leaf
+桜吹雪|-|tile:drift,light|one single cherry blossom petal;one five-petal cherry blossom flower
+桜吹雪|r|tile:drift,dark|one single cherry blossom petal
+花|-|tile:edge,light|one large open rose blossom seen from above;one rose with two leaves
+花|-|tile:edge,white|one open lily flower;one four-pointed sparkle star
+花|-|tile:scatter,light|one simple daisy flower seen from above
+花|r|tile:edge,dark|one large peony blossom seen from above
+花|-|tile:edge,light|one large sunflower head seen from the front
+羽根|-|tile:drift,any|one curved bird feather
+きらきら|-|tile:scatter,light|one four-pointed sparkle star with long thin points
+きらきら|r|tile:scatter,dark|one four-pointed sparkle star with long thin points
+きらきら|-|shojo stippling, clusters of tiny ink dots forming soft floating clouds of light
+ふわふわ|-|soft fluffy scalloped cloud shapes around the edges with a blank middle, happy mood
+ふわふわ|-|tile:scatter,light|one round heart shape;one small fluffy cloud
+宇宙|r|stylized starry cosmos with a swirling galaxy, symbolic mind-blown mood
+夜空|-|tile:scatter,dark|one five-pointed star;one crescent moon
+雪|-|tile:scatter,light|one simple six-armed snowflake;one round dot
+雨|-|dense slanted rain strokes over a gray tone, sorrowful mood
+猫柄|-|tile:grid,light|one cute sitting cat
+猫柄|r|tile:grid,dark|one cute cat head with two pointed ears
+猫柄|-|tile:scatter,any|one cat stretching its back;one small fish
+肉球柄|-|tile:scatter,light|one cat paw print with four toes
+ハート柄|r|tile:scatter,dark|one heart shape
+ハート柄|-|tile:drift,white|one round heart shape
+小花柄|-|tile:grid,light|one tiny simple five-petal flower
+花柄|-|tile:grid,any|one retro 1960s flower with large round petals;one small retro flower
+桜柄|-|tile:scatter,any|one traditional Japanese five-petal cherry blossom crest
+音符柄|-|tile:drift,light|one eighth note;one pair of joined eighth notes
+クローバー柄|-|tile:grid,light|one four-leaf clover
+雪の結晶柄|r|tile:scatter,dark|one ornate six-fold snowflake crystal
+和柄|-|traditional Japanese asanoha hemp-leaf geometric pattern
+和柄|r|traditional Japanese swirling karakusa vine pattern, white on dark
+レース柄|-|delicate lace doily pattern with scalloped edges framing a blank middle
+ひよこ柄|-|tile:grid,light|one cute baby chick seen from the side
+うさぎ柄|-|tile:grid,any|one cute sitting rabbit;one crescent moon
+果物柄|-|tile:scatter,light|one strawberry;one pair of cherries with stems
+お菓子柄|-|tile:scatter,light|one wrapped candy;one ring donut
+葉っぱ柄|-|tile:scatter,any|one monstera leaf;one palm leaf
+はてな柄|-|tile:scatter,light|one bold question mark
+びっくり柄|r|tile:scatter,dark|one bold exclamation mark
+幾何学|-|retro Memphis-style pattern of triangles, zigzags and circles
+幾何学|r|low-poly pattern of sharp overlapping triangles in several dark tones
+モザイク|-|pattern of irregular overlapping circles like ripples on water
+蝶|r|tile:drift,dark|one butterfly with open wings
+どくろ柄|r|tile:grid,dark|one simple cartoon skull
+どよーん|r|heavy dark swirling miasma, oppressive mood
+どよーん|-|small drifting ghostly wisps on a dark gradient, dejected mood
+不穏|-|inky black tentacle-like shadows creeping in from the edges

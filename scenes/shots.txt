@@ -1,0 +1,100 @@
+# カメラの角度や寄りを変えた人物素材。1行1枚。 種類|絵柄|色(g=白黒 c=カラー)|説明
+# 種類: face=どアップ hidden=目元が隠れた顔 back=後ろ姿(全身) backup=後ろ姿(腰上) hand=手だけ feet=足元だけ high=見下ろし low=見上げ
+# 行の順番で番号(k001〜)が決まる。足すときは末尾へ。10の倍数の行はval。
+face|shonen|g|a teenage boy with spiky hair, glaring with bold eyebrows and clenched teeth
+face|shojo|g|a young woman with long wavy hair, wide glistening eyes and slightly parted lips
+face|seinen_dense|g|a man in his thirties with short hair and light stubble, a cold sideways stare
+face|gekiga_brush|g|a middle-aged man with a scarred cheek, shouting with the mouth wide open
+face|slice_light|c|a young woman with a short brown bob, a bright closed-eye smile
+face|gag_chibi|g|a chubby boy with a bowl cut, eyes popping out in shock
+face|seinen_dense|c|a young man with silver hair and round glasses, a suspicious squint
+face|shojo|c|a young man with black center-parted hair, a gentle smile and lowered eyelashes
+hidden|shonen|g|a teenage boy with messy hair, bangs casting a solid black shadow over both eyes, gritting teeth
+hidden|seinen_dense|g|a young woman with long straight hair, long bangs completely covering both eyes, a faint smile on the lips
+hidden|gekiga_brush|g|a man wearing a wide-brimmed hat whose shadow hides both eyes, a tightly closed mouth
+hidden|slice_light|g|a high school boy in a hoodie with the hood pulled low over the eyes, mouth closed sadly
+back|shonen|g|a teenage boy in a school blazer and trousers with a backpack, walking away
+back|shojo|g|a young woman with long hair in a long coat and boots, standing still
+back|slice_light|g|an elderly man in a knitted vest and slacks, hands clasped behind the back
+back|gekiga_brush|g|a broad-shouldered man in a trench coat and hat, standing with legs apart
+back|seinen_dense|c|a woman in her thirties in a navy business suit with trousers, walking away
+back|gag_chibi|g|a small boy in dungarees, both arms raised in a cheer
+backup|seinen_dense|g|a man in a white dress shirt with rolled-up sleeves, one hand on the back of the head
+backup|shojo|g|a teenage girl with two long braids in a cardigan, hair blowing in the wind
+backup|shonen|g|a warrior in a hooded cape, one fist raised
+backup|slice_light|c|a young woman with a loose bun in a mustard sweater, shoulders relaxed
+backup|gekiga_brush|g|an old man with white hair in a kimono and haori, slightly stooped
+backup|gag_chibi|c|a girl with pigtails in a red jacket, hands on the hips
+hand|shonen|g|a tightly clenched fist with the sleeve of a school uniform, veins bulging
+hand|seinen_dense|g|one open hand reaching out with the fingers spread, wearing a suit sleeve and a wristwatch
+hand|shojo|g|one slender hand gently extended palm up, wearing a thin knitted sleeve
+hand|gekiga_brush|g|a rough thick hand pointing sharply with the index finger, wearing a worn jacket sleeve
+hand|slice_light|g|a hand giving a thumbs up, wearing a hoodie sleeve
+hand|gag_chibi|g|a small round hand waving goodbye, wearing a striped sleeve
+hand|seinen_dense|c|a hand holding a blank smartphone with a black screen, wearing a gray sweater sleeve
+hand|shonen|c|a hand gripping the hilt of a short wooden sword, wearing a leather glove and red sleeve
+hand|shojo|c|a hand holding one small white flower by the stem, wearing a pale pink cardigan sleeve
+hand|slice_light|g|a hand holding a steaming plain mug, wearing a loose sweater sleeve
+feet|shonen|g|running in plain canvas shoes and school trousers, one heel kicked up, side view
+feet|seinen_dense|g|standing in polished leather shoes and suit trousers, three-quarter view
+feet|gekiga_brush|g|stepping heavily forward in worn work boots and dusty trousers, front view
+feet|slice_light|g|standing in slippers and long pajama trousers, toes turned inward, front view
+feet|shojo|c|walking in brown ankle boots and long beige trousers, side view
+feet|gag_chibi|g|tiptoeing in plain round shoes and baggy trousers, side view
+high|shonen|g|a teenage boy in a tracksuit looking up and shouting, fists clenched
+high|seinen_dense|g|a man in his forties in a suit, standing with slumped shoulders and looking at the ground
+high|shojo|g|a young woman in a long coat and trousers, looking up with a hopeful face
+high|slice_light|c|a small boy in a yellow raincoat, long trousers and boots, looking up with a bright smile
+high|gekiga_brush|g|an old man in work clothes sitting cross-legged with arms crossed, glaring upward
+high|gag_chibi|g|a chubby man in an apron and trousers, looking up in shock with both hands on the cheeks
+low|shonen|g|a teenage boy in a long coat and trousers, standing with legs apart and a confident grin
+low|seinen_dense|g|a tall woman in a pantsuit, arms crossed, looking down coldly
+low|shojo|g|a tall young man in a royal outfit with a cape and trousers, reaching one hand down toward the viewer
+low|gekiga_brush|g|a huge muscular man in a work jacket and trousers, cracking his knuckles, looming
+low|slice_light|g|a young woman in a hoodie and jeans, hands on the hips, laughing
+low|shonen|c|an armored knight in blue plate armor with a red cape, one boot stepping forward
+# 手前にかぶる物。row=画面の下いっぱいに横たわる物 side=画面の左端から入る物(左右反転して使う)
+row|shonen|g|a row of leafy hedge bushes with irregular leaf tips along the top
+row|seinen_dense|g|the edge of an office desk with stacked papers, a pen holder and a closed laptop on it
+row|shojo|g|a bed of blooming cosmos flowers and stems of different heights
+row|slice_light|g|the top of a kitchen counter with a fruit bowl, a kettle and folded towels on it
+row|gekiga_brush|g|a rough wooden fence with uneven boards and tall weeds
+row|gag_chibi|g|rounded tufts of grass with a few small mushrooms
+row|seinen_dense|g|a metal guardrail with bolts and tall grass in front of it
+row|shojo|g|the back of a long upholstered sofa with two cushions
+row|shonen|g|a pile of broken rocks and rubble with jagged tops
+row|slice_light|g|a wooden school desk row seen from behind with bags hanging on the sides
+row|slice_light|c|green hedge bushes dotted with small red camellias
+row|shonen|c|an orange brick wall top with ivy leaves hanging over it
+side|shonen|g|a leafy tree branch with large leaves reaching in
+side|seinen_dense|g|a concrete pillar with cables and a pipe running along it
+side|shojo|g|a long lace curtain gathered and swaying
+side|slice_light|g|an open wooden sliding door edge with a hanging coat beside it
+side|gekiga_brush|g|a gnarled pine trunk with a low branch
+side|gag_chibi|g|a round simple tree trunk with one curly branch
+side|seinen_dense|g|a tall bookshelf edge filled with blank-spined books
+side|shojo|c|a branch full of pink cherry blossoms reaching in
+side|seinen_dense|c|a dark red theater curtain gathered with a gold rope
+# 腕を前へ伸ばした横向きの人物(右向き)。shots.py の touch が、手先を相手の肩・胸元・顔に重ねる
+reach|shonen|g|a teenage boy with spiky hair in a school blazer, the open hand held palm down at shoulder height as if resting on a friend's shoulder, a big grin
+reach|shonen|g|an angry young man in a hoodie, the fist clenched at chest height as if gripping someone's collar, shouting
+reach|shonen|g|a teenage girl with a high ponytail in a tracksuit, throwing a straight punch at face height, gritted teeth
+reach|shojo|g|a tall young man with center-parted hair in a turtleneck sweater, the open hand held palm down slightly above shoulder height as if patting someone's head, a gentle smile
+reach|shojo|g|a young woman with wavy hair in a cardigan, the hand reaching forward at shoulder height with relaxed fingers, worried eyes
+reach|seinen_dense|g|a man in his forties in a business suit, the fist clenched at chest height as if grabbing someone by the necktie, furious face
+backup|seinen_dense|g|a woman with a neat bob in a business jacket, arms at the sides
+reach|seinen_dense|g|a woman in her thirties in a blouse, the open hand held palm down at shoulder height as if resting on someone's shoulder, a calm serious face
+reach|gekiga_brush|g|a rugged middle-aged man in a worn work jacket, the fist clenched at chest height as if gripping someone's collar, snarling
+reach|gekiga_brush|g|an old man in a kimono, the open hand held palm down at shoulder height as if resting on someone's shoulder, a stern look
+reach|slice_light|g|a high school girl with a short bob in a sweater, the index finger poking forward at face height, a mischievous smile
+reach|slice_light|g|a young man in glasses and a shirt, the open hand held palm down at shoulder height as if resting on someone's shoulder, a kind smile
+reach|gag_chibi|g|a chubby boy in a striped shirt, the open hand slapping forward at face height, an angry comical face
+reach|gag_chibi|g|an old man with a mustache in a vest, the index finger pointing forward at face height, shouting
+reach|shonen|c|a young man with red hair in a green jacket, the open hand held palm down at shoulder height as if resting on a friend's shoulder, laughing
+reach|slice_light|c|a young woman with a brown ponytail in an orange sweater, the open hand held palm down slightly above shoulder height as if patting someone's head, smiling
+backup|shojo|g|a tall young man with short hair in a school blazer, arms at the sides
+backup|gekiga_brush|g|a man with a flat-top haircut in a work jacket, arms at the sides
+backup|shonen|g|a teenage boy with messy hair in a hooded sweatshirt, arms at the sides
+backup|slice_light|g|a high school girl with shoulder-length hair in a sailor uniform, arms at the sides
+backup|gag_chibi|g|a bald stout man in a T-shirt, arms at the sides
+backup|shojo|g|a young woman with a long loose ponytail in a knitted cardigan, arms at the sides

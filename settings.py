@@ -28,8 +28,15 @@ def font_path(font):
         raise FileNotFoundError(f"{path} が必要です。README の「追加フォント」を参照してください。")
     return path
 
+def reserve(kind,files,tag):
+    """描き直しで上書きする前に、没になった絵を output/reserve/<kind>/ へ写して残す"""
+    import shutil
+    d=f"{OUT}/reserve/{kind}"; os.makedirs(d,exist_ok=True)
+    for f in files:
+        b,x=os.path.splitext(os.path.basename(f)); q=f"{d}/{b}_{tag}{x}"
+        if os.path.exists(f) and not os.path.exists(q): shutil.copy2(f,q)
+
 ATTENTION=get("attention","")      # 空なら ComfyUI の標準の方式を使う
 MING=get("ming_model","ming_image_0.2_design_int8_convrot.safetensors"); MING_TEXT=get("ming_text_encoder","ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors"); MING_VAE=get("ming_vae","ming_image_vae_bf16.safetensors")
 MOSS=get("moss_model","moss_image_sft_int8_convrot.safetensors"); MOSS_TEXT=get("moss_text_encoder","qwen3.5_9b_w4a8_gptq.safetensors"); MOSS_VAE=get("moss_vae","flux2-vae_small.safetensors")
-SAM=get("sam_model","sam3.1_multiplex_fp16.safetensors")
 for _d in("assets/manifests","assets/raw","previews","logs"): os.makedirs(f"{OUT}/{_d}",exist_ok=True)

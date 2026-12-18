@@ -21,36 +21,72 @@ def wrap(t,n=7):
         s=abs(i-goal)-(2.5 if t[i-1] in "、。！？" else 1.5 if kana(t[i-1]) and not kana(t[i]) else 0)
         if best is None or s<best[0]: best=(s,i)
     i=best[1]; return [t[:i]]+wrap(t[i:],n)
-def text_mask(lines,style,z,horizontal,font="noto"):
-    _,fk,fn,wt,_=ST[style]; Z=z*SS; gap=int(Z*.42); fs={}
+PAIR={"！？","？！","！！","？？"}      # 縦書きでは1マスに横並びで入れる
+def units(l,horizontal):
+    """1行を、1マスごとの文字に分ける"""
+    o=[]; i=0
+    while i<len(l): n=2 if not horizontal and l[i:i+2] in PAIR and l[i+2:i+3] not in("！","？") and (i==0 or l[i-1] not in "！？") else 1; o.append(l[i:i+n]); i+=n
+    return o
+def text_mask(lines,style,z,horizontal,font="noto",deco=None,rec=None):
+    """文字のマスク。deco: emph=大きくする言葉 scale=その倍率 ruby=[[言葉,読み],…]  rec: リストを渡すと、描いたふりがなの [言葉,読み,行の番号,行の中の位置,範囲,本文に対する大きさ] を加える"""
+    deco=deco or {}; _,fk,fn,wt,_=ST[style]; Z=z*SS; ruby=deco.get("ruby",[]); gap=int(Z*(.62 if ruby else .42)); fs={}
     path = settings.font_path(font)
     if path:
         fk = fn = path
-    for p in {fk,fn}:
-        fs[p] = ImageFont.truetype(p,Z)
-        if not path:
-            fs[p].set_variation_by_axes([wt])
-    L=max(map(len,lines)); N=len(lines); a,b=L*Z,N*Z+(N-1)*gap; W,H=(a,b) if horizontal else (b,a); m=Image.new("L",(W+Z,H+Z)); q=Z//2
-    for c,l in enumerate(lines):
-        for r,ch in enumerate(l):
-            f=fs[fk if "一"<=ch<="鿿" else fn]; cell=Image.new("L",(2*Z,2*Z)); ImageDraw.Draw(cell).text((Z,Z),ch,font=f,fill=255,anchor="mm")
-            if horizontal: x,y=q+r*Z+Z/2,q+c*(Z+gap)+Z/2
+    def face(p,k):
+        q=(p,round(Z*k))
+        if q not in fs:
+            fs[q]=ImageFont.truetype(*q)
+            if not path: fs[q].set_variation_by_axes([wt])
+        return fs[q]
+    C=[]
+    for l in lines:
+        u=units(l,horizontal); e=deco.get("emph"); i=l.find(e) if e else -1; n=0; row=[]
+        for ch in u: row.append((ch,deco.get("scale",1.4) if 0<=i<=n<i+len(e or "") else 1.,n)); n+=len(ch)
+        C.append((l,row))
+    wide=[max((k for _,k,_ in r),default=1.) for _,r in C]; L=int(max(sum(k for _,k,_ in r) for _,r in C)*Z); N=int(sum(wide)*Z+(len(C)-1)*gap); W,H=(L,N) if horizontal else (N,L); q=Z; m=Image.new("L",(W+2*q,H+2*q)); across=0
+    for ln,((l,row),wd) in enumerate(zip(C,wide)):
+        mid=across+wd*Z/2; along=0; pos={}
+        for ch,k,n in row:
+            f=face(fk if "一"<=ch[0]<="鿿" else fn,k); s=int(2*Z*max(1,k)); cell=Image.new("L",(s,s)); D=ImageDraw.Draw(cell)
+            if len(ch)==2: [D.text((s/2+d*Z*k*.25,s/2),c,font=face(fn,k*.82),fill=255,anchor="mm") for d,c in zip((-1,1),ch)]
+            else: D.text((s/2,s/2),ch,font=f,fill=255,anchor="mm")
+            c_=along+Z*k/2
+            if horizontal: x,y=q+c_,q+mid
             else:
-                x,y=q+W-Z/2-c*(Z+gap),q+r*Z+Z/2
+                x,y=q+W-mid,q+c_
                 if ch in "ー…〜": cell=cell.rotate(-90)
-                elif ch in SMALL: x+=Z*.1; y-=Z*.1
-                elif ch in "、。": x+=Z*.6; y-=Z*.6
-            m.paste(255,(int(x-Z),int(y-Z)),cell)
+                elif ch in SMALL: x+=Z*k*.1; y-=Z*k*.1
+                elif ch in "、。": x+=Z*k*.6; y-=Z*k*.6
+            m.paste(255,(int(x-s/2),int(y-s/2)),cell); pos[n]=(along,along+Z*k); along+=Z*k
+        for w_,yomi in ruby:      # ふりがなは、縦書きなら右、横書きなら上
+            i=l.find(w_)
+            if i<0 or i not in pos or i+len(w_)-1 not in pos: continue
+            a,b=pos[i][0],pos[i+len(w_)-1][1]; r=min(.46,(b-a+Z*.5)/len(yomi)/Z); g=max(r*Z,(b-a)/len(yomi)); o=(a+b)/2-g*(len(yomi)-1)/2; box=[]
+            for j,c in enumerate(yomi):
+                s=int(Z); cell=Image.new("L",(s,s)); ImageDraw.Draw(cell).text((s/2,s/2),c,font=face(fn,r),fill=255,anchor="mm"); c_=o+j*g; off=wd*Z/2+Z*.29
+                if c=="ー" and not horizontal: cell=cell.rotate(-90)
+                x,y=(q+c_,q+mid-off) if horizontal else (q+W-mid+off,q+c_); m.paste(255,(int(x-s/2),int(y-s/2)),cell); v=cell.getbbox(); v and box.append([int(x-s/2)+v[0],int(y-s/2)+v[1],int(x-s/2)+v[2],int(y-s/2)+v[3]])
+            if rec is not None and box: rec.append([w_,yomi,ln,i,[f(v[k] for v in box) for k,f in enumerate((min,min,max,max))],r])
+        across+=wd*Z+gap
     return m
-def render(text,kind,style,seed,tail="left",z=84,dark=False,font="noto"):
-    """kind: oval/spiky/box/round  tail: left/right/None"""
+def bend(im,k,seed):
+    """吹き出しの形を、なめらかに歪ませる。kは強さ(0〜1)。imは白黒またはRGBAの画像"""
+    G=np.random.default_rng(seed); a=np.asarray(im,np.float32); h,w=a.shape[:2]; y,x=np.mgrid[:h,:w].astype(np.float32); u,v=x/w-.5,y/h-.5; s=min(w,h)*k; dx=np.zeros((h,w),np.float32); dy=dx.copy()
+    for f in(1,2): p=G.uniform(0,6.28,4); c=G.uniform(-1,1,4)/f; dx+=s*.028*(c[0]*np.sin(6.28*f*v+p[0])+c[1]*np.sin(6.28*f*u+p[1])); dy+=s*.028*(c[2]*np.sin(6.28*f*u+p[2])+c[3]*np.sin(6.28*f*v+p[3]))
+    dx+=s*G.uniform(-.12,.12)*v; C=np.stack([y+dy,x+dx]); f=lambda z:ndimage.map_coordinates(z,C,order=1,cval=0.)
+    if a.ndim==2: return Image.fromarray(np.clip(f(a)+.5,0,255).astype(np.uint8))
+    al=f(a[...,3]); o=np.dstack([f(a[...,i]*a[...,3])/np.maximum(al,1e-3) for i in range(3)]+[al]); o[al<.5]=0; return Image.fromarray(np.clip(o+.5,0,255).astype(np.uint8))
+def render(text,kind,style,seed,tail="left",z=84,dark=False,font="noto",deco=None,warp=0,room=None):
+    """kind: oval/spiky/box/round  tail: left/right/None  room: [幅の追加,高さの追加,活字の横ずれ,縦ずれ](px)。手書きのひとことを端に重ねる余裕"""
     rnd=random.Random(seed); o,*_,wob=ST[style]; horizontal=kind=="round_h"; lines=wrap(text,9 if horizontal else 7)
-    tm=text_mask(lines,style,z,horizontal,font); bb=tm.getbbox(); tm=tm.crop(bb); tw,th=tm.size; pad=z*SS*.42
+    tm=text_mask(lines,style,z,horizontal,font,deco); bb=tm.getbbox(); tm=tm.crop(bb); tw,th=tm.size; pad=z*SS*.42
     if kind in("box","round","round_h"): a,b=tw/2+pad*1.2,th/2+pad*1.2
     else: a,b=tw/2*1.32+pad,th/2*1.2+pad; a=max(a,b*.55); b=max(b,a*.7)
+    gx,gy,ox,oy=[v*SS for v in room or (0,0,0,0)]; a+=gx/2; b+=gy/2
     mg=int(max(a,b)*.55+60); W,H=int(2*(a+mg)),int(2*(b+mg)); cx,cy=W/2,H/2; im=Image.new("L",(W,H)); d=ImageDraw.Draw(im); ph=rnd.random()*6.28
     if kind=="box": d.rectangle([cx-a,cy-b,cx+a,cy+b],fill=255)
-    elif kind in("round","round_h"): d.rounded_rectangle([cx-a,cy-b,cx+a,cy+b],radius=min(a,b)*.55,fill=255)
+    elif kind in("round","round_h"): d.rounded_rectangle([cx-a,cy-b,cx+a,cy+b],radius=min(min(a,b)*.55,(pad*1.2*2**.5-o*SS-3)/(2**.5-1)),fill=255)      # 角の丸みは、文字の角に触れない大きさまで
     elif kind=="cloud":      # 思考の雲。楕円のまわりに丸を並べる
         n=rnd.randint(9,12); d.ellipse([cx-a*1.08,cy-b*1.08,cx+a*1.08,cy+b*1.08],fill=255)
         for i in range(n): t=2*math.pi*i/n+ph; r=(a+b)/2*rnd.uniform(2.7,3.3)/n; x,y=cx+a*1.06*math.cos(t),cy+b*1.06*math.sin(t); d.ellipse([x-r,y-r,x+r,y+r],fill=255)
@@ -59,14 +95,19 @@ def render(text,kind,style,seed,tail="left",z=84,dark=False,font="noto"):
         for i in range(2*n):
             t=math.pi*i/n+ph+rnd.uniform(-.05,.05); r=1.06 if i%2==0 else rnd.uniform(1.28,1.6); p.append((cx+a*r*math.cos(t),cy+b*r*math.sin(t)))
         d.polygon(p,fill=255)
+    elif kind=="wobbly":      # 弱った声。ふるえた線
+        n=rnd.randint(9,14); q=rnd.uniform(.022,.038); d.polygon([(cx+a*(1.06+q*math.sin(n*t+ph)+q*.6*math.sin((n*2+1)*t))*math.cos(t),cy+b*(1.06+q*math.sin(n*t+ph)+q*.6*math.sin((n*2+1)*t))*math.sin(t)) for t in np.linspace(0,2*math.pi,700)],fill=255)
     else: d.polygon([(cx+a*(1+wob*math.sin(5*t+ph)+wob*math.sin(3*t))*math.cos(t),cy+b*(1+wob*math.sin(4*t+ph))*math.sin(t)) for t in np.linspace(0,2*math.pi,400)],fill=255)
     tip=None
     if tail and kind in("oval","round","round_h"):
         s=-1 if tail=="left" else 1; t=math.radians(rnd.uniform(50,68)); e=lambda t,r:(cx+s*a*r*math.cos(t),cy+b*r*math.sin(t)); r=.93 if kind=="oval" else .9
         ln=min(a,b)*.42+18*SS; base=e(t,1); tip=(base[0]+s*ln*.65,base[1]+ln*.8); w=.16; d.polygon([e(t-w,r),tip,e(t+w,r),(cx,cy)],fill=255)
-    body=np.asarray(im)>0; inner=ndimage.distance_transform_edt(body)>o*SS
-    ink=np.zeros_like(body); X,Y=int(cx-tw/2),int(cy-th/2); ink[Y:Y+th,X:X+tw]=np.asarray(tm)>127
+    if warp: im=bend(im,warp,seed)
+    body=np.asarray(im)>127; inner=ndimage.distance_transform_edt(body)>o*SS
+    ink=np.zeros_like(body); X,Y=int(cx-tw/2+ox),int(cy-th/2+oy); ink[Y:Y+th,X:X+tw]=np.asarray(tm)>127
     if (ink&~inner).any(): raise ValueError("文字が枠に収まらない: "+text)
+    if kind=="dashed":      # ひそひそ声。点線の枠
+        Y_,X_=np.mgrid[:H,:W]; n=max(14,int((a+b)*3.14/(z*SS*.55))); inner=inner|(body&(((np.arctan2((Y_-cy)/b,(X_-cx)/a)/6.2832+.5)*n%1)>.58))
     W2,H2=W//SS,H//SS; sm=lambda m:np.asarray(Image.fromarray((m*255).astype(np.uint8)).crop((0,0,W2*SS,H2*SS)).resize((W2,H2),Image.BOX),np.float32)/255
     A=sm(body); I0=sm(inner); g=255*((A-I0) if dark else I0)/np.maximum(A,1e-6); out=np.zeros((H2,W2,4),np.uint8); out[...,3]=np.floor(A*255+.5); out[...,:3]=np.clip(np.floor(g+.5),0,255)[...,None]; out[out[...,3]==0]=0
     T=np.zeros_like(out); T[...,3]=np.floor(sm(ink)*255+.5); T[T[...,3]>0,:3]=255 if dark else 0

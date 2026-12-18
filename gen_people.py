@@ -6,7 +6,8 @@ import settings
 import argparse,collections,io,json,os,random,re,time,traceback
 import numpy as np
 from PIL import Image
-L="scenes/people.jsonl"; ROOT=settings.OUT+"/assets"
+L="scenes/people.jsonl"; V="scenes/people_val.jsonl"      # V: 検証用で足りない絵柄と色を補う人物。番号はp9000番台の10の倍数
+ROOT=settings.OUT+"/assets"
 BLOCK=100      # 100人ごとに割合をそろえる
 AGE={"child":.10,"teen":.30,"twenties":.30,"thirties":.12,"middle":.10,"senior":.08}
 FRAMING={"full":.58,"upper":.42}; COLOR=.24
@@ -95,6 +96,7 @@ SWAP={"p0012":[("purple hair styled as long straight hair with blunt bangs","lig
 PLAIN="p0004 p0174 p0195 p0281 p0392 p0454 p0488 p0571 p0594 p0607 p0636 p0760 p0779 p0790 p0905 p0945 p0955 p0494 p0517 p0519 p0374".split()      # 靴や運動着を無地にする人物
 def load():
     P=[json.loads(l) for l in open(L,encoding="utf-8")] if os.path.exists(L) else []
+    if os.path.exists(V): P+=[json.loads(l) for l in open(V,encoding="utf-8")]
     for d in P:
         for x,y in SWAP.get(d["id"],[]): assert x in d["text"]; d["text"]=d["text"].replace(x,y)
         if d["id"] in PLAIN:

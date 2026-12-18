@@ -16,10 +16,10 @@ def get(path): return json.load(U.urlopen(settings.URL+path,timeout=10))
 try: s=get("/system_stats"); say(True,f"ComfyUI {s['system'].get('comfyui_version')} {settings.URL} {s['devices'][0]['name'] if s['devices'] else ''}"); up=True
 except Exception as e: say(False,f"ComfyUI {settings.URL}: {e}"); up=False
 if up:
-    for node,key,names in(("UNETLoader","unet_name",(settings.MING,settings.MOSS)),("CLIPLoader","clip_name",(settings.MING_TEXT,settings.MOSS_TEXT)),("VAELoader","vae_name",(settings.MING_VAE,settings.MOSS_VAE)),("CheckpointLoaderSimple","ckpt_name",(settings.SAM,))):
+    for node,key,names in(("UNETLoader","unet_name",(settings.MING,settings.MOSS)),("CLIPLoader","clip_name",(settings.MING_TEXT,settings.MOSS_TEXT)),("VAELoader","vae_name",(settings.MING_VAE,settings.MOSS_VAE))):
         v=get("/object_info/"+node)[node]["input"]["required"][key]; L=v[0] if isinstance(v[0],list) else v[1].get("options",[])
         for x in names: say(x in L,f"モデル {x}")
-    need=["SamplerCustomAdvanced","EmptyFlux2LatentImage","SAM3_Detect"]+(["ModelAttentionBackend"] if settings.ATTENTION else [])
+    need=["SamplerCustomAdvanced","EmptyFlux2LatentImage"]+(["ModelAttentionBackend"] if settings.ATTENTION else [])
     for x in need: say(x in get("/object_info/"+x),"ノード "+x)
 if a.generate and up:
     import gen_places,gen_marks

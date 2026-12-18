@@ -193,3 +193,12 @@ industrial pipe cluster with a round valve
 wooden cable spool lying on its side
 scaffold section with a tarp
 cement bags beside a shovel and a bucket
+@val|slice_light|c|a round wicker picnic basket with a checkered cloth
+@val|slice_light|c|a potted monstera plant in a white ceramic pot
+@val|slice_light|c|a low wooden side table with a teapot and two cups
+@val|slice_light|c|a blue city bicycle with a front basket
+@val|seinen_dense|c|a worn leather office chair seen from behind
+@val|shonen|c|a wooden treasure chest with iron bands
+@val|shojo|c|a small round table with a layered cake stand
+@val|gekiga_brush|c|a large sake barrel wrapped in straw rope
+@val|gag_chibi|c|a big plush rabbit toy sitting upright

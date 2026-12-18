@@ -1,4 +1,4 @@
-"""人物とは別に、背景と前景だけを大量に作る。scenes/places.txt(場所)と scenes/objects.txt(物)の1行から、絵柄を変えて2枚ずつ作る。
+"""人物とは別に、背景と前景だけを大量に作る。scenes/places.txt(場所)と scenes/objects.txt(物)の1行から、絵柄を変えて2枚ずつ作る。@ で始まる行は、分割・絵柄・色を決めて1枚だけ作る。
 番号が10の倍数の行は検証用(同じ場所・物の2枚は必ず同じ側に入る)。途中再開できる。
 usage: python gen_places.py [--kind background|foreground] [--ids b0011 ...] [--first 12] [--seed-base 30000] [--force] [--list]
        python gen_places.py --sheet    -> output/previews/places_background_N.png, places_foreground_N.png"""
@@ -17,6 +17,9 @@ def load():
     for kind,fn in(("background","places"),("foreground","objects")):
         L=[l.strip() for l in open(f"scenes/{fn}.txt",encoding="utf-8") if l.strip() and l[0]!="#"]
         for i,l in enumerate(L):
+            if l[0]=="@":      # @分割|絵柄|色|説明: 足りない組み合わせを1枚だけ足す
+                sp,s,c,t=l[1:].split("|",3); R=random.Random(f"{fn}-{i}-{l}"); bg=kind=="background"
+                O.append(dict(id=f"{kind[0]}{i+1:03d}1",kind=kind,style=s,color=c,split=sp,ratio=R.choice(RATIO) if bg else "3:2",view=R.choice(VIEW if bg else ["front view","three-quarter view"]),text=t)); continue
             R=random.Random(f"{fn}-{i}-{l}"); out,t=(l[0]=="o",l[2:]) if kind=="background" else (False,l); v=R.sample(VIEW if kind=="background" else ["front view","three-quarter view","slightly high angle"],2); w=R.sample(TIME[:5],2); r=R.sample(range(len(RATIO)),2)
             for k in(0,1):
                 s=ST[(i+(0 if k==0 else 1+i//6%5))%6]; c="c" if k==1 and i%9 in(1,3,5,7) else "g"

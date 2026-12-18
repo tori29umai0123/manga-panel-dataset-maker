@@ -188,3 +188,12 @@ o|baseball stadium with a diamond, stands and floodlights
 o|soccer field with goals, line markings and bleachers
 o|tennis courts with nets, fences and benches
 o|racing circuit with curbs, tire walls and grandstands
+@val|slice_light|c|a small sunny balcony with potted herbs, laundry poles and a view of rooftops
+@val|slice_light|c|a quiet riverside path with cherry trees, a wooden bench and a low railing
+@val|slice_light|c|a cozy home dining room with a round table, a hanging lamp and a window
+@val|slice_light|c|a small neighborhood bakery interior with wooden shelves of bread
+@val|seinen_dense|c|an underground parking garage with concrete pillars and painted lines
+@val|shonen|c|a rocky canyon with a rope bridge under a blue sky
+@val|shojo|c|a rose garden with a white gazebo and a stone path
+@val|gekiga_brush|c|a narrow backstreet of old wooden bars with lanterns at dusk
+@val|gag_chibi|c|a simple children's playroom with toy blocks and a rainbow rug

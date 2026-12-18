@@ -109,6 +109,25 @@ $PY export_labels.py output/panels/train
 ```
 ラベルの種類は `text` で、紐づく吹き出し(`balloon`)は空、`plain` が `true` です。
 
+### 完成済みのコマを書体を変えて作り直す
+
+[追加フォント](#追加フォント任意)を配置してから、次の手順で新しいフォルダに出力します。
+元の素材、台詞、位置、既存の枠なし活字は引き継ぎ、未合成の定義は対象外です。
+書体の組み合わせを変えるには最初のコマンドに `--seed 2` などを付けます。
+
+```bash
+SRC=output/panels/train
+DST=output/rebuilt/train
+$PY rebuild_fonts.py "$SRC" "$DST"
+$PY compose_set.py "$DST/defs/*.json" --out "$DST"
+$PY add_plain.py "$DST" --rate 0.1
+$PY compose_set.py "$DST/defs/*.json" --out "$DST"
+$PY rebuild_fonts.py "$SRC" "$DST" --check --rate 0.1 && $PY export_labels.py "$DST"
+```
+
+`add_plain.py` は不足分だけを追加します。すでに目標の割合を超えている場合は削除しません。
+`--check` は元のコマID、ラベルの検査結果、文字列と書体、枠なし活字の割合と他の文字・吹き出し・漫符との重なりを確認します。
+
 ### 続きから合成する
 配置(`defs/`)が `output/panels/train` と `output/panels/val` にあれば、合成からラベル、キャンバス配置済みデータ(`canvas/`)の書き出しまでを1つのコマンドで進められます。完成済みのコマは飛ばすので、止めても続きから進みます。
 ```bash

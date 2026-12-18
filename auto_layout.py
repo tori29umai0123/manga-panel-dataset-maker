@@ -6,6 +6,7 @@ from PIL import Image
 from gen_catalog import load,SIZE,people,char_ids
 from make_balloons import render
 import compose_v2 as cv
+import settings
 import variation
 from compose import poly
 DARK={"d26","k29","n36","d18","k05","j07","d05","n10","d15"}; CROWD={"g25":"crowd_silhouette_gag_chibi","g23":"crowd_office_gag_chibi","n33":"crowd_cheering_shonen","n29":"crowd_students_shonen","k25":"crowd_cheering_gekiga_brush","d32":"crowd_office_seinen_dense","d23":"crowd_street_seinen_dense","j25":"crowd_audience_back_shojo","g18":"crowd_whisper_gag_chibi","s19":"crowd_street_slice_light","j21":"crowd_students_shojo","k18":"crowd_festival_gekiga_brush","n17":"crowd_cheering_shonen","n06":"crowd_cheering_shonen","k16":"crowd_cheering_gekiga_brush","k02":"crowd_cheering_gekiga_brush","d15":"crowd_street_seinen_dense","s06":None,"j05":"crowd_audience_back_shojo","g11":"crowd_office_gag_chibi","g02":None,"n04":"crowd_students_shonen","j16":None,"s10":None,"d14":"crowd_office_seinen_dense","g15":"crowd_silhouette_gag_chibi"}
@@ -149,6 +150,7 @@ def layout(d,M,pool,salt):
         elif k=="h": e|={"text":tx,"shape":"round_h"}
         elif THINK.get(sid)==i: e|={"text":tx,"shape_asset":R.choice(("rough_monologue1","rough_think_cloud1","rough_double_line","rough_soft_glow"))}
         else: e|={"text":tx,"shape":"round" if R.random()<.15 else "oval"}; talk=True
+        e["font"] = settings.choose_font(f"{sid}-{salt}-{i}")
         if tx in BREAKS: e["text" if "text" in e else "hbox"]=BREAKS[tx]
         try: bi,_,_=cv.lettered(e,d["style"],i+sum(map(ord,sid)))
         except ValueError:      # 行数の多い台詞は角丸の吹き出しに入れる

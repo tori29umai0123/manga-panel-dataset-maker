@@ -6,3 +6,7 @@ __pycache__/
 /hf/
 /canvas/
 /HANDOFF.md
+
+# Optional fonts downloaded locally (see README)
+/fonts/GenEi*.ttf
+/fonts/MPLUSRounded1c-*.ttf

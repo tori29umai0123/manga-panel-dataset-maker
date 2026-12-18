@@ -65,10 +65,11 @@ def writer(out):
                 if variation.kind(e["asset"])=="handwriting": add("handwriting",i,V[i],full[i],text=variation.text(e["asset"]),**at)
                 elif add("symbol",i,V[i],full[i],meaning=variation.symbol_info(e["asset"])[0],belongs_to=e["belongs_to"],**at): rel+=[{"type":"symbol_of","from":i,"to":p} for p in e["belongs_to"]]
                 continue
+            font_meta = {"font": e["font"]} if "font" in e else {}
             if i in pl:
-                n=X["info"][i]; add("text","t"+i,(T[i][...,3]>127)&mask,layer=f"text_{bal[i]}.png",text=e["plain"].replace("\n",""),vertical=n["vertical"],balloon=None,plain=True); continue
+                n=X["info"][i]; add("text","t"+i,(T[i][...,3]>127)&mask,layer=f"text_{bal[i]}.png",text=e["plain"].replace("\n",""),vertical=n["vertical"],balloon=None,plain=True,**font_meta); continue
             n=X["info"][i]; tl=n.get("tail") if isinstance(n.get("tail"),dict) else {}; sp=e.get("speaker_name") if tl else None; add("balloon",i,V[i],full[i],layer=f"balloon_{bal[i]}.png",shape=n["shape"],tail=tl.get("style","point") if tl else "none",tail_tip=tl.get("tip"),speaker=sp,dark=bool(n.get("dark")))
-            t=(T[i][...,3]>127)&V[i]; add("text","t"+i,t,layer=f"text_{bal[i]}.png",text=(e.get("text") or e.get("hbox")).replace("\n",""),vertical=bool(n.get("vertical")),balloon=i)
+            t=(T[i][...,3]>127)&V[i]; add("text","t"+i,t,layer=f"text_{bal[i]}.png",text=(e.get("text") or e.get("hbox")).replace("\n",""),vertical=bool(n.get("vertical")),balloon=i,**font_meta)
             if sp: rel.append({"type":"speaks","from":sp,"to":i})
         L2={k:np.asarray(Image.open(f"{d}/{fn}.png")) for k,fn in LAYERS}; ch=L["characters"]; mx=np.zeros((H,W,3),np.float32)
         for e in C["characters"]: o=np.asarray(Image.open(f"{d}/character_{e['person']}.png")); mx=over(mx,o[...,:3].astype(np.float32),o[...,3]/255)

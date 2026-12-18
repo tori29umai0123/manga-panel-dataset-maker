@@ -7,6 +7,7 @@ from pycocotools import mask as cm
 from scipy.ndimage import binary_dilation,binary_erosion
 from make_balloons import text_mask,SS
 import compose_v2 as cv
+import settings
 def lines(split):
     L=[l.strip().replace("/","\n") for l in open("scenes/plain_lines.txt",encoding="utf-8") if l.strip() and l[0]!="#"]; return [t for i,t in enumerate(L) if (i%8==0)==(split=="val")]
 def box(m): s=np.zeros((m.shape[0]+1,m.shape[1]+1)); s[1:,1:]=m.cumsum(0).cumsum(1); return lambda w,h:s[h:,w:]-s[:-h,w:]-s[h:,:-w]+s[:-h,:-w]      # 左上(x,y)ごとの、w×hの窓の合計
@@ -15,6 +16,7 @@ def look(im):
     g=np.asarray(im.convert("L"),np.float32); lo,hi=np.percentile(g,[4,96]); ink="white" if g.mean()<105 else "black"
     return {"ink":ink,"edge":not (lo>=205 if ink=="black" else hi<=60)}
 def place(d,l,text,R,im):
+    font = settings.choose_font(f"{d['scene_id']}-plain-{text}")
     W,H=l["width"],l["height"]; A=l["annotations"]; seg=lambda a:cm.decode({"size":a["segmentation"]["size"],"counts":a["segmentation"]["counts"].encode()}).astype(bool)
     rect=lambda b,g=0:(slice(max(0,int(b[1]-g)),int(b[1]+b[3]+g)),slice(max(0,int(b[0]-g)),int(b[0]+b[2]+g)))
     panel=binary_erosion(seg(next(a for a in A if a["category"]=="panel")),iterations=34); block=~panel; body=np.zeros((H,W)); st=cv.man(d["bg"])["style_id"]
@@ -25,11 +27,11 @@ def place(d,l,text,R,im):
         elif a["category"] in("foreground","crowd"): body+=seg(a)*.4
     for hz in R.sample([False,False,True],3):
         for k in(.92,.8,.68,.58):
-            z=round(z0*k); m=text_mask(text.split("\n"),st,z,hz); m=m.crop(m.getbbox()); w,h=round(m.width/SS)+2*round(z*.2),round(m.height/SS)+2*round(z*.2)
+            z=round(z0*k); m=text_mask(text.split("\n"),st,z,hz,font); m=m.crop(m.getbbox()); w,h=round(m.width/SS)+2*round(z*.2),round(m.height/SS)+2*round(z*.2)
             if w>=W-2 or h>=H-2: continue
             ok=box(block)(w,h)==0
             if not ok.any(): continue
-            c=box(body)(w,h)/(w*h); ys,xs=np.nonzero(ok&(c<=c[ok].min()+.02)); j=R.randrange(len(xs)); x,y=int(xs[j]),int(ys[j]); return {"id":"n1","plain":text,"z":z,"center":[x+w//2,y+h//2],"horizontal":hz}|look(im.crop((x,y,x+w,y+h)))
+            c=box(body)(w,h)/(w*h); ys,xs=np.nonzero(ok&(c<=c[ok].min()+.02)); j=R.randrange(len(xs)); x,y=int(xs[j]),int(ys[j]); return {"id":"n1","plain":text,"font":font,"z":z,"center":[x+w//2,y+h//2],"horizontal":hz}|look(im.crop((x,y,x+w,y+h)))
 if __name__=="__main__":
     p=argparse.ArgumentParser(); p.add_argument("root"); p.add_argument("--rate",type=float,default=.1); p.add_argument("--seed",type=int,default=1); a=p.parse_args()
     S=sorted(os.path.dirname(f).replace("\\","/") for f in glob.glob(a.root+"/samples/*/label.json")); R=random.Random(f"plain-{a.seed}"); want=round(len(S)*a.rate); T=None; done=[]; os.makedirs(a.root+"/defs_before_plain",exist_ok=True)

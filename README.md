@@ -24,6 +24,26 @@ $PY check_setup.py                           # 最初は「素材」がNG。手�
 ```
 コマンドはすべて、このフォルダで実行します。
 
+### 追加フォント（任意）
+
+同梱の Noto Sans JP と Noto Serif JP だけでも生成できます。
+書体を増やす場合は、下の配布元からダウンロードし、ZIP は展開して指定の TTF を
+`fonts/` 直下に置いてください。OS へのインストールは不要です。
+追加フォントはリポジトリに含めていません。利用条件は各配布元で確認してください。
+
+| 設定値 | ダウンロード | ファイル名 |
+|---|---|---|
+| mincho | [源暎アンチック v5.1（ZIP）](https://okoneya.jp/font/GenEiAntique_v5.1.zip) | `GenEiAntiqueNv5-M.ttf` |
+| gothic | [源暎エムゴシック v2.0（ZIP）](https://okoneya.jp/font/GenEiMGothic_v2.0.zip) | `GenEiMGothic2-Black.ttf` |
+| rounded | [M PLUS Rounded 1c（TTF）](https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c/MPLUSRounded1c-Regular.ttf) | `MPLUSRounded1c-Regular.ttf` |
+| pop | [源暎ぽっぷる v1.0（ZIP）](https://okoneya.jp/font/GenEiPOPle_v1.0.zip) | `GenEiPOPle-Bk.ttf` |
+| other | [源暎エムゴシック v2.0（ZIP）](https://okoneya.jp/font/GenEiMGothic_v2.0.zip) | `GenEiMGothic2-Regular.ttf` |
+
+新規の配置作成時と `add_plain.py` での活字追加時に、テキストごとにランダムに書体を選びます。
+候補は配置済みの追加書体と、従来の絵柄別設定（`noto`）で、選択確率は均等です。
+選択結果は配置定義の `speech[].font` と text ラベルの `font` に保存します。
+再合成には記録された書体が必要です。`font` のない既存の定義には従来の設定を使います。
+
 ### モデル
 | 用途 | 配布元 | ファイル | `ComfyUI/models/` の中の置き場所 |
 |---|---|---|---|

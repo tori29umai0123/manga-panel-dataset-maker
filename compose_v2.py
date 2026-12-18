@@ -19,14 +19,16 @@ def chars_of(n):      # シーンnの人物素材(複数人なら1人目)
     return n+("_characters" if os.path.exists(f"{A}/manifests/{n}_characters.json") else "_characters_1")
 def lettered(e,style,seed):
     """文字なし本体と文字だけの画像(同サイズ)を返す"""
+    font = e.get("font", "noto")
     if "hbox" in e:
         from draw_hboxes import make,SANS,SERIF
-        b,t=make(e["hbox"].split("\n"),e.get("hkind","single"),SERIF if style in("gekiga_brush","shojo") else SANS,700,e.get("z",84)*7//8,0); return b,t,{"shape":"hbox","vertical":False,"dark":False}
+        path = settings.font_path(font)
+        b,t=make(e["hbox"].split("\n"),e.get("hkind","single"),path or (SERIF if style in("gekiga_brush","shojo") else SANS),None if path else 700,e.get("z",84)*7//8,0); return b,t,{"shape":"hbox","vertical":False,"dark":False}
     if "shape_asset" in e:
-        s=load(e["shape_asset"]); g=np.asarray(s); I=(g[...,3]>250)&(g[...,0]>250); x0,y0,x1,y1=bbox(I); m=text_mask(wrap(e["text"]),style,e.get("z",84),False); m=m.crop(m.getbbox()); tw,th=m.width/SS,m.height/SS
+        s=load(e["shape_asset"]); g=np.asarray(s); I=(g[...,3]>250)&(g[...,0]>250); x0,y0,x1,y1=bbox(I); m=text_mask(wrap(e["text"]),style,e.get("z",84),False,font); m=m.crop(m.getbbox()); tw,th=m.width/SS,m.height/SS
         k=math.sqrt(((tw/(x1-x0))**2+(th/(y1-y0))**2)/.6); n=(round(s.width*k),round(s.height*k)); rgb,a=scaled(s,k); o=np.dstack([q8(rgb),q8(a*255)]); o[o[...,3]==0]=0; b=Image.fromarray(o)
         m=m.resize((round(tw),round(th)),Image.BOX); T=Image.new("RGBA",b.size); T.paste((0,0,0,255),(round((x0+x1)/2*k-tw/2),round((y0+y1)/2*k-th/2)),m); return b,T,{"shape":e["shape_asset"],"vertical":True,"dark":False}
-    b,t,i=render(e["text"],e["shape"],style,seed,None,e.get("z",84),e.get("dark",False)); return b,t,i
+    b,t,i=render(e["text"],e["shape"],style,seed,None,e.get("z",84),e.get("dark",False),font); return b,t,i
 def rebuild(page,bg,L,txt,vis,tv,panel,frame):
     c=over(page.astype(np.float32),bg.astype(np.float32),panel)
     for k,_ in LAYERS: c=over(c,L[k][...,:3].astype(np.float32),L[k][...,3]/255*np.maximum(panel,vis[k]))
@@ -36,7 +38,7 @@ def rebuild(page,bg,L,txt,vis,tv,panel,frame):
 def plain_text(e,style,W,H):
     """活字をフチ付きで直接置く。ink: black=黒い文字に白フチ、white=白い文字に黒フチ"""
     from scipy.ndimage import distance_transform_edt as edt
-    m=text_mask(e["plain"].split("\n"),style,e.get("z",60),bool(e.get("horizontal"))); m=m.crop(m.getbbox()); m=m.resize((round(m.width/SS),round(m.height/SS)),Image.BOX); a=np.zeros((H,W),np.float32); g=np.asarray(m,np.float32)/255
+    m=text_mask(e["plain"].split("\n"),style,e.get("z",60),bool(e.get("horizontal")),e.get("font","noto")); m=m.crop(m.getbbox()); m=m.resize((round(m.width/SS),round(m.height/SS)),Image.BOX); a=np.zeros((H,W),np.float32); g=np.asarray(m,np.float32)/255
     x,y=round(e["center"][0]-m.width/2),round(e["center"][1]-m.height/2); assert x>=0 and y>=0 and x+m.width<=W and y+m.height<=H,"文字がキャンバスの外に出ている: "+e["id"]; a[y:y+m.height,x:x+m.width]=g
     w=max(3,e.get("z",60)*.09); ring=np.clip(w+.5-edt(a<.5),0,1) if e.get("edge",True) else a; al=np.maximum(a,ring); ink,edge=(0,255) if e.get("ink","black")=="black" else (255,0)
     c=np.where(al>0,(a*ink+(al-a)*edge)/np.maximum(al,1e-6),0); o=np.zeros((H,W,4),np.uint8); o[...,:3]=q8(c)[...,None]; o[...,3]=q8(al*255); o[o[...,3]==0]=0; return o

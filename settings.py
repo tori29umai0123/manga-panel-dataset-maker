@@ -6,6 +6,28 @@ def get(k,d): return os.environ.get("MANGA_"+k.upper(),_c.get(k,d))
 OUT=ROOT+"/output"
 URL=get("comfyui_url","http://127.0.0.1:8188").rstrip("/")
 SANS=get("font_sans",ROOT+"/fonts/NotoSansJP-VF.ttf"); SERIF=get("font_serif",ROOT+"/fonts/NotoSerifJP-VF.ttf")
+TEXT_FONTS = {
+    "mincho": "GenEiAntiqueNv5-M.ttf",
+    "gothic": "GenEiMGothic2-Black.ttf",
+    "rounded": "MPLUSRounded1c-Regular.ttf",
+    "pop": "GenEiPOPle-Bk.ttf",
+    "other": "GenEiMGothic2-Regular.ttf",
+}
+
+def choose_font(key):
+    import random
+    available = [name for name, file in TEXT_FONTS.items()
+                 if os.path.isfile(os.path.join(ROOT, "fonts", file))]
+    return random.Random(key).choice(["noto", *available])
+
+def font_path(font):
+    if font == "noto":
+        return None
+    path = os.path.join(ROOT, "fonts", TEXT_FONTS[font])
+    if not os.path.isfile(path):
+        raise FileNotFoundError(f"{path} が必要です。README の「追加フォント」を参照してください。")
+    return path
+
 ATTENTION=get("attention","")      # 空なら ComfyUI の標準の方式を使う
 MING=get("ming_model","ming_image_0.2_design_int8_convrot.safetensors"); MING_TEXT=get("ming_text_encoder","ming_image_0.2_ling_mini_2.0_int8_convrot.safetensors"); MING_VAE=get("ming_vae","ming_image_vae_bf16.safetensors")
 MOSS=get("moss_model","moss_image_sft_int8_convrot.safetensors"); MOSS_TEXT=get("moss_text_encoder","qwen3.5_9b_w4a8_gptq.safetensors"); MOSS_VAE=get("moss_vae","flux2-vae_small.safetensors")

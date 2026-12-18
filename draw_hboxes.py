@@ -9,7 +9,10 @@ V=[("single",["翌朝――"],"single",SERIF,700,84,0),("two_lines",["その頃�
    ("double",["三年後"],"double",SERIF,700,96,0),("none",["午後七時　駅前"],"none",SANS,500,60,0),("long",["この物語はフィクションです"],"single",SANS,500,50,0),
    ("rounded",["第二話　雨の日の約束"],"round",SERIF,600,66,0),("shadow",["一方その頃"],"shadow",SANS,800,80,0),("black",["そして誰もいなくなった"],"single",SERIF,700,66,1)]
 def make(lines,kind,font,wt,z,dark):
-    f=ImageFont.truetype(font,z*SS); f.set_variation_by_axes([wt]); pad=int(z*.5)*SS; gap=int(z*.35)*SS; o={"thick":12,"none":0}.get(kind,5)*SS; sh=12*SS if kind=="shadow" else 0
+    f=ImageFont.truetype(font,z*SS)
+    if wt is not None:
+        f.set_variation_by_axes([wt])
+    pad=int(z*.5)*SS; gap=int(z*.35)*SS; o={"thick":12,"none":0}.get(kind,5)*SS; sh=12*SS if kind=="shadow" else 0
     tw=int(max(f.getlength(l) for l in lines)); th=len(lines)*z*SS+(len(lines)-1)*gap; w,h=tw+2*pad+2*o,th+2*pad+2*o; ink,fill=(255,0) if dark else (0,255); G=Image.new("LA",(w+sh,h+sh),(0,0)); d=ImageDraw.Draw(G); r=24*SS if kind=="round" else 0
     if sh: d.rectangle([sh,sh,w+sh-1,h+sh-1],fill=(0,255))
     d.rounded_rectangle([0,0,w-1,h-1],radius=r,fill=(ink if o else fill,255)); d.rounded_rectangle([o,o,w-1-o,h-1-o],radius=max(0,r-o),fill=(fill,255))

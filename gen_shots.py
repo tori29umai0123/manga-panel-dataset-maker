@@ -75,9 +75,15 @@ def sheet(P):
             ok=json.load(open(f"{ROOT}/manifests/{d['id']}_{kind(d)}.json",encoding="utf-8"))["qc"]["pass"]; I=Image.open(path(d)); I.thumbnail((242,360)); x,y=n%8*246+2,n//8*386; B.paste(I,(x,y+23),I); D.text((x,y+1),f"{d['id']} {d['shot']} {d['style'][:6]}{'' if ok else ' NG'}",(0,0,0) if ok else (200,0,0),font=F)
         f=f"output/previews/shots_{p//24+1}.png"; B.save(f); print(os.path.abspath(f))
 if __name__=="__main__":
-    p=argparse.ArgumentParser(); p.add_argument("--ids",nargs="*"); p.add_argument("--tries",type=int,default=3); p.add_argument("--seed-base",type=int,default=70000); p.add_argument("--force",action="store_true"); p.add_argument("--sheet",action="store_true"); p.add_argument("--ng",nargs="*"); p.add_argument("--why",default="目視で不採用"); p.add_argument("--url",default=settings.URL); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument("--ids",nargs="*"); p.add_argument("--tries",type=int,default=3); p.add_argument("--seed-base",type=int,default=70000); p.add_argument("--force",action="store_true"); p.add_argument("--sheet",action="store_true"); p.add_argument("--ng",nargs="*"); p.add_argument("--cut-left",nargs="*",help="体の左端だけが切れて不合格になった人物を、切れ目をコマの外に隠す置き方で使えるようにする"); p.add_argument("--why",default="目視で不採用"); p.add_argument("--url",default=settings.URL); a=p.parse_args()
     if a.ng:
         K={d["id"]:kind(d) for d in load()}
         for i in a.ng: f=f"{ROOT}/manifests/{i}_{K[i]}.json"; m=json.load(open(f,encoding="utf-8")); m["qc"]|={"pass":False,"why":a.why}; json.dump(m,open(f,"w",encoding="utf-8"),ensure_ascii=False,indent=1)
         raise SystemExit(f"外した {len(a.ng)}")
+    if a.cut_left:
+        for i in a.cut_left:
+            f=f"{ROOT}/manifests/{i}_characters.json"; m=json.load(open(f,encoding="utf-8")); q=m["qc"]
+            if not q.get("bbox") or q["transparent"]<.12 or q["bbox"][0]>4 or q["bbox"][2]>=m["size"][0]-4: raise SystemExit(i+": 左端だけが切れた絵ではありません")
+            q|={"pass":True,"cut_left":True}; json.dump(m,open(f,"w",encoding="utf-8"),ensure_ascii=False,indent=1)
+        raise SystemExit(f"切れ目をコマの外に隠す置き方で使う {len(a.cut_left)}")
     P=[d for d in load() if not a.ids or d["id"] in a.ids]; sheet(P) if a.sheet else generate(a,P)

@@ -25,5 +25,6 @@ for s in ${SPLITS:-train val}; do
   compose $s plain
   "$PY" texts.py output/panels/$s --split $s --check
   "$PY" export_labels.py output/panels/$s
+  "$PY" check_set.py output/panels/$s --jobs "$J"       # 最終検査と、全コマの一覧
   "$PY" export_parquet.py output/panels/$s --out canvas --split $s
 done

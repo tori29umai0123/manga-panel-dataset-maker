@@ -95,16 +95,19 @@ $PY export_labels.py $O && $PY export_labels.py $O --view 24     # output/previe
 本番を作る(約22GB)。配置を決めたあと、コマごとに専用の手書き文字と背景を描きます。
 ```bash
 mkdir -p output/logs; O=output/panels/train
-for i in 0 1 2 3 4 5; do $PY remix.py --n 2000 --split train --part $i/6 > output/logs/remix_$i.log 2>&1 & done; wait
+bash plan.sh 2000 6                                             # 配置。12%は人物どうしが絡むコマ。作成済みの番号は変えずに、2000コマになるまで足す
 # 演出背景
 $PY gen_effects.py $O && $PY gen_effects.py $O --sheet
 # 手書き文字: 一覧を見て、描かれている文字を記録する
+$PY gen_letters.py $O --split train --reuse                     # 退避した絵があれば先に回す
 $PY gen_letters.py $O --split train && $PY gen_letters.py $O --split train --sheet
 $PY gen_letters.py $O --split train --read 14=ドドッ --ng 15    # 14は「ドドッ」と描かれている。15は描き直す
 $PY gen_letters.py $O --split train --rest-ok                   # 残りは指定どおり
 bash resume.sh 8                                                # 合成、枠なし活字、検査、書き出し
 ```
 `--ng` を付けたものは、同じ生成コマンドをもう一度実行すると描き直します。検証用は `--split val` と `output/panels/val` で同じように作ります。
+
+`resume.sh` は最後に `check_set.py` で全コマを調べ、一覧を `output/previews/train_N.png`(1枚20コマ)に作ります。問題が見つかると、番号と理由を表示して止まります。
 
 ### 1コマの決まり
 - 背景・人物・前景・吹き出し・活字・手書き文字・漫符が、どのコマにも1つ以上入ります。
@@ -119,7 +122,7 @@ bash resume.sh 8                                                # 合成、枠�
 - 人物の大きさは、大・普通・中・小を混ぜます(`remix.py` の `ZOOM`)。作成済みの配置には `$PY rezoom.py output/panels/train` で加えられます。専用の手書き文字に差し替える前に使います。
 - コマの約4割は構図を変えます(`shots.py` の `SHOT` と `PICK`)。どアップ、引き、見下ろし、見上げ、向かい合う、背中合わせ、片側を空ける構図と、顔の見えない構図(後ろ姿、手だけ、足元だけ、首から下、目元の隠れた顔、シルエット)があります。手だけ・足元だけ・首から下のコマでは、話し手はコマの外にいる扱いで、しっぽが付きません。試すときは `$PY remix.py --n 30 --shots --out output/try` を使います。
 - 人物どうしが絡むコマは、`duo.py` で作成済みのセットの後ろに足します。相手の肩・胸元・顔に手が届く(`touch`)、肩越し(`over`)、手前の人を大きく枠で切って奥の人を小さく置く(`near`)、向かい合う(`facing`)、背中合わせ(`backs`)の5種類で、割合は `KINDS` です。`touch` と `near` の一部には、奥に3人目を足します。`touch` は、腕を横へ伸ばした人物(`scenes/shots.txt` の `reach`)の手先を相手に重ねます。1人ずつ別のレイヤーのままです。作り方:
-  `$PY duo.py output/panels/train --split train --start 231 --n 30`。続けて `gen_effects.py`、`gen_letters.py`、`resume.sh` を本番と同じように動かします。
+  `plan.sh` が自動で足します(割合は `DUO=0.12`)。番号を決めて足すときは `$PY duo.py output/panels/train --split train --start 231 --n 30`。続けて `gen_effects.py`、`gen_letters.py`、`resume.sh` を本番と同じように動かします。
 - 退避した手書き文字は、`$PY gen_letters.py output/panels/train --split train --reuse` で、まだ絵のない場所へ回せます。
 - レイヤーの重なりは、手前から手書き文字と漫符(同格)、活字、吹き出し、前景、人物(持ち物や乗り物を含む)、背景の順です。手書き文字と漫符をまとめた画像は `marks.png` です。
 - 手書き文字の位置はばらけさせ、人物と重なることも重ならないこともあります(`remix.py` の `TANGLE`)。空いた場所に置く、重なりを気にせず自由に置く、特大にして自由に置く、コマの枠に掛ける、の4通りで、顔は避けます。
